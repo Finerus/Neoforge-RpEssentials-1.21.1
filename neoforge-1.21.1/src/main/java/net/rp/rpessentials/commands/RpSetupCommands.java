@@ -97,12 +97,20 @@ public final class RpSetupCommands {
 
     private static int menu(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack src = ctx.getSource();
+        // One line per group (its name in bold, then its modules), blocks between short lines: it must fit in the
+        // open chat (about 20 lines), so the help is on the title.
         MutableComponent out = Component.literal(RpChatUi.LINE).append("\n")
-                .append(t("title").copy().withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)).append("\n")
-                .append(t("label.preset", currentName()).copy().withStyle(ChatFormatting.GRAY)).append("   ")
-                .append(t("label.display", displayName(Modules.displayMode())).copy().withStyle(ChatFormatting.GRAY));
+                .append(Component.literal(" ").append(t("title")).withStyle(s -> s.withColor(ChatFormatting.GOLD).withBold(true)
+                        .withHoverEvent(new net.minecraft.network.chat.HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT,
+                                t("menu.hint").copy().withStyle(ChatFormatting.GRAY))))).append("\n")
+                .append(Component.literal(" ").append(t("label.preset", currentName())).withStyle(ChatFormatting.GRAY))
+                .append(Component.literal("  ·  ").withStyle(ChatFormatting.DARK_GRAY))
+                .append(t("label.display", displayName(Modules.displayMode())).copy().withStyle(ChatFormatting.GRAY))
+                .append("\n").append(RpChatUi.MINI_LINE);
         for (RpModule.Group g : RpModule.Group.values()) {
-            out.append("\n").append(Component.translatable("rpessentials.modules.group." + g.key()).copy().withStyle(ChatFormatting.YELLOW)).append(" ");
+            out.append("\n").append(Component.literal(" ").append(Component.translatable("rpessentials.modules.group." + g.key()))
+                    .withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD))
+                    .append(Component.literal(" ▸ ").withStyle(ChatFormatting.DARK_GRAY));
             for (RpModule m : RpModule.values()) {
                 if (m.group() != g) continue;
                 boolean on = m.on();
@@ -110,23 +118,24 @@ public final class RpSetupCommands {
                         .append(Component.translatable("rpessentials.module." + m.id() + ".desc").copy().withStyle(ChatFormatting.GRAY)).append("\n")
                         .append(t(on ? "click.off" : "click.on").copy().withStyle(on ? ChatFormatting.RED : ChatFormatting.GREEN));
                 out.append(button(Component.literal(on ? "● " : "○ ").append(moduleName(m)), on ? ChatFormatting.GREEN : ChatFormatting.RED,
-                        ROOT + " module " + m.id() + (on ? " off" : " on"), hover)).append(" ");
+                        ROOT + " module " + m.id() + (on ? " off" : " on"), hover)).append("  ");
             }
         }
-        out.append("\n").append(t("label.presets").copy().withStyle(ChatFormatting.YELLOW)).append(" ");
+        out.append("\n").append(RpChatUi.MINI_LINE)
+                .append("\n").append(Component.literal(" ").append(t("label.presets")).withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD)).append(" ");
         for (Modules.Preset p : Modules.Preset.values()) {
             out.append(button(presetName(p), ChatFormatting.AQUA, ROOT + " preset " + p.key(),
-                    Component.translatable("rpessentials.modules.preset." + p.key() + ".desc"))).append(" ");
+                    Component.translatable("rpessentials.modules.preset." + p.key() + ".desc"))).append("  ");
         }
         for (Modules.Custom c : Modules.customPresets()) {
             out.append(button(Modules.customName(c.name()), ChatFormatting.DARK_AQUA, ROOT + " preset " + c.name(),
-                    t("preset.own.desc"))).append(" ");
+                    t("preset.own.desc"))).append("  ");
         }
         if (Modules.canUndo(src.getServer())) out.append(button(t("undo.button"), ChatFormatting.GOLD, ROOT + " undo",
-                t("undo.hover_count", Modules.undoCount(src.getServer())))).append(" ");
+                t("undo.hover_count", Modules.undoCount(src.getServer())))).append("  ");
         out.append(button(Component.translatable("rpessentials.setup.btn.open"), ChatFormatting.GREEN, ROOT + " wizard",
                 Component.translatable("rpessentials.setup.btn.open_hover")));
-        out.append("\n").append(t("menu.hint").copy().withStyle(ChatFormatting.DARK_GRAY)).append("\n").append(RpChatUi.LINE);
+        out.append("\n").append(RpChatUi.LINE);
         src.sendSystemMessage(out);
         return 1;
     }

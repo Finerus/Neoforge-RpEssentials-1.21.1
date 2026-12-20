@@ -381,7 +381,7 @@ public final class WikiText {
             else {
                 ListItem li = listItem(line);
                 if (li != null) {
-                    out.add(Component.literal("  ".repeat(li.level()) + "• ").withStyle(plain.withColor(ChatFormatting.GOLD))
+                    out.add(Component.literal("  ".repeat(li.level()) + (li.number() != null ? li.number() + ". " : "• ")).withStyle(plain.withColor(ChatFormatting.GOLD))
                             .append(inline(li.text(), plain.withColor(LIST), Links.PLAIN)));
                 } else {
                     out.add(inline(line, plain.withColor(TEXT), Links.PLAIN));
@@ -402,14 +402,18 @@ public final class WikiText {
         };
     }
 
-    /** A line of a list: its level (0, 1, 2) and its text. */
-    public record ListItem(int level, String text) {}
+    /** A line of a list: its level (0, 1, 2), its text, and its number for "1. " (null for "- "). */
+    public record ListItem(int level, String text, String number) {}
+
+    private static final java.util.regex.Pattern NUMBERED = java.util.regex.Pattern.compile("(\\d{1,2})\\. (.*)");
 
     public static ListItem listItem(String line) {
         int spaces = 0;
         while (spaces < line.length() && line.charAt(spaces) == ' ') spaces++;
         String rest = line.substring(spaces);
+        java.util.regex.Matcher m = NUMBERED.matcher(rest);
+        if (m.matches()) return new ListItem(Math.min(2, spaces / 2), m.group(2), m.group(1));
         if (!rest.startsWith("- ") && !rest.startsWith("* ")) return null;
-        return new ListItem(Math.min(2, spaces / 2), rest.substring(2));
+        return new ListItem(Math.min(2, spaces / 2), rest.substring(2), null);
     }
 }

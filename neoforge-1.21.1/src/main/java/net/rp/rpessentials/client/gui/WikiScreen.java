@@ -395,19 +395,22 @@ public class WikiScreen extends net.rp.rpessentials.client.skin.CanvasScreen {
                 headingRows.add(rows.size());
                 String text = line.substring(Math.min(line.length(), WikiText.headingLevel(line) + 1));
                 add(rows, WikiText.inline(text, WikiText.headingStyle(level, Style.EMPTY), WikiScreen::link), 0, width);
-                if (level == 1) rows.add(new ButtonRowList.Row().add(new Rule(width), 0, -3));
+                // A line under the headings of the first two levels: the parts of the page are easy to tell apart.
+                if (level <= 2) rows.add(new ButtonRowList.Row().add(new Rule(width), 0, -3));
             } else if (line.startsWith("![")) {
                 image(rows, line, width);
             } else if (line.trim().equals("---")) {
                 rows.add(new ButtonRowList.Row().add(new Rule(width), 0, 0));
             } else if (item != null) {
                 int indent = item.level() * 10;
+                int mark = item.number() != null ? 17 : 10; // "12." is wider than a dot
                 Style style = Style.EMPTY.withColor(WikiText.LIST);
                 int before = rows.size();
-                if (!items(rows, item.text(), style, indent + 10, width - indent - 10)) {
-                    add(rows, WikiText.inline(item.text(), style, WikiScreen::link), indent + 10, width - indent - 10);
+                if (!items(rows, item.text(), style, indent + mark, width - indent - mark)) {
+                    add(rows, WikiText.inline(item.text(), style, WikiScreen::link), indent + mark, width - indent - mark);
                 }
-                if (rows.size() > before) rows.get(before).text(item.level() == 0 ? "§6•" : "§6◦", indent + 2, 1);
+                if (rows.size() > before) rows.get(before).text(item.number() != null ? "§6§l" + item.number() + "."
+                        : item.level() == 0 ? "§6•" : "§6◦", indent + 2, 1);
             } else if (line.startsWith("> ")) {
                 int before = rows.size();
                 add(rows, WikiText.inline(line.substring(2), Style.EMPTY.withColor(WikiText.TIP).withItalic(true), WikiScreen::link), 7, width - 7);

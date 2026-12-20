@@ -1,12 +1,17 @@
 # Horaires
 Le serveur peut n'être ouvert qu'à certaines heures.
-- `/schedule` (ou `/horaires`, `/calendar`) : les horaires d'ouverture et l'état actuel.
-- Avant la fermeture, des avertissements s'affichent ; à la fermeture, les joueurs hors staff peuvent être déconnectés.
-- La liste des serveurs de Minecraft peut afficher si le serveur est ouvert.
+
+## En bref
+- `/schedule` (ou `/horaires`, `/calendar`) : les horaires et l'état actuel.
+- Des avertissements arrivent avant la fermeture ; à la fermeture, les joueurs qui ne sont pas staff peuvent être déconnectés.
 
 ## Heures de mort et HRP
-- Heures de mort : la mort RP (permanente) peut n'être active qu'à certaines heures.
-- Heures HRP : des créneaux où le hors-RP est toléré ou permis. Un message te prévient.
+- **Heures de mort** : la mort RP (définitive) peut n'être active qu'à certaines heures.
+- **Heures HRP** : des créneaux où le hors-RP est toléré ou autorisé. Un message te prévient.
 
-## Message de bienvenue
-Le serveur peut afficher un message à chaque connexion.
+## Bon à savoir
+- La liste des serveurs de Minecraft peut montrer si le serveur est ouvert.
+- Le serveur peut afficher un message de bienvenue à chaque connexion.
+
+---
+> Plus de détails : [Server Schedule](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/05.-Server-Schedule) sur le wiki GitHub (en anglais).

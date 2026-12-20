@@ -392,7 +392,9 @@ public class MessagesConfig {
     public static final ModConfigSpec.ConfigValue<String> STAFF_HELP_TITLE,
             STAFF_HELP_PUBLIC,
             STAFF_HELP_STAFF_TITLE,
-            STAFF_HELP_STAFF;
+            STAFF_HELP_STAFF,
+            STAFF_HELP_WIKI,
+            STAFF_HELP_SETUP;
     public static final ModConfigSpec.ConfigValue<String> STAFF_TOOLSX_OP_TOO_HIGH,
             STAFF_TOOLSX_OP_SET,
             STAFF_TOOLSX_OP_LOWER_SELF,
@@ -1693,7 +1695,7 @@ public class MessagesConfig {
         STAFF_INSPECT_WARN_ENTRY = BUILDER.comment("One warn. Placeholders: {id} {reason}").define("warnEntry", "§c#{id} §7{reason}");
         STAFF_INSPECT_MUTE = BUILDER.comment("Placeholder: {value}").define("mute", "§eMute     : {value}");
         STAFF_INSPECT_MUTE_ACTIVE = BUILDER.comment("Placeholders: {expiry} {reason}").define("muteActive", "§c{expiry} §7: §f{reason}");
-        STAFF_INSPECT_SESSION_BAN = BUILDER.comment("Shown only when the player is excluded until the next session. Placeholders: {by} {reason}").define("sessionBan", "§eExcluded : §cuntil the next session §8(by {by}) §7: §f{reason}");
+        STAFF_INSPECT_SESSION_BAN = BUILDER.comment("Shown only when the player is excluded until the next session. Placeholders: {by} {reason}").define("sessionBan", "§eExcluded: §cuntil the next session §8(by {by})§7: §f{reason}");
         STAFF_INSPECT_NONE_GREY = BUILDER.comment("Empty license list.").define("noneGrey", "§8None");
         STAFF_INSPECT_NONE_GREEN = BUILDER.comment("No warn or no mute.").define("noneGreen", "§aNone");
         STAFF_INSPECT_LAST_SEEN = BUILDER.comment("Placeholder: {date}").define("lastSeen", "§eLast seen: §f{date}");
@@ -1759,6 +1761,10 @@ public class MessagesConfig {
         STAFF_HELP_PUBLIC = BUILDER.comment("Lines shown to every player, separated by \\n.").define("publicCommands", "§e/list: §7Online players with nicknames\n§e/schedule: §7Server schedule & status\n§e/msg §8<player> <msg>: §7Private message\n§e/r §8<msg>: §7Reply to last message\n§e/roll §8[dice]: §7Roll a dice\n§e/rp action §8<action>: §7RP action (/me)\n§e/rp commerce §8<msg>: §7Commerce broadcast\n§e/rp selfnick §8[nick]: §7Set your own nickname");
         STAFF_HELP_STAFF_TITLE = BUILDER.comment("Title of the staff part.").define("staffTitle", "§c§lStaff");
         STAFF_HELP_STAFF = BUILDER.comment("Lines shown to staff, separated by \\n.").define("staffCommands", "§e/rpessentials nick §8<player> [nick]: §7Set nickname\n§e/rpessentials license §8give/revoke/list: §7Licenses (jobs)\n§e/rpessentials warn §8add/temp/remove: §7Warns\n§e/rpessentials deathrp §8enable/player: §7Death RP\n§e/rpessentials config §8reload/status/set: §7Config\n§e/whois §8<nick>: §7Find player behind a nickname\n§e/setrole §8<player> <role>: §7Assign a role\n§e/rpessentials inspect §8<player>: §7Full player info\n§c For further information, check the mod page or the config!\n§e/vanish §8[player] [level]: §7Hide from the server");
+        STAFF_HELP_WIKI = BUILDER.comment("Added to the public part for who may open the wiki (not written in publicCommands, so it also comes on servers that changed it).")
+                .define("wikiLine", "§e/rp wiki §8[page]: §7The guide of the server, in game");
+        STAFF_HELP_SETUP = BUILDER.comment("Added to the staff part for who may change the modules.")
+                .define("setupLine", "§e/rpessentials setup: §7Modules and presets (turn off what you do not use)");
         BUILDER.pop();
 
         BUILDER.push("Staff Tools Extra");

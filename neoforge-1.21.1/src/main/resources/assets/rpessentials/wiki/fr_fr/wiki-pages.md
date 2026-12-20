@@ -1,6 +1,12 @@
 # Écrire des pages
 Le serveur peut ajouter ses propres pages (lore, règlement, guides...) ou remplacer celles du mod, sans rien compiler : ce sont des fichiers texte dans le dossier du serveur.
 
+## Mise en place rapide
+1. Ouvre le dossier `config/rpessentials/wiki/` du serveur.
+2. Crée un fichier `Règlement.md`, écris `# Règlement` sur la première ligne, puis ton texte.
+3. Enregistre : la page est dans le wiki en moins de 2 secondes, sous le nom `reglement`.
+4. Ou en jeu : **Nouvelle** en bas du wiki (permission `wiki.edit`).
+
 ## Où les ranger
 - `config/rpessentials/wiki/<page>.md` : une page, pour toutes les langues. Le nom du fichier devient le nom de la page (`Règles du serveur.md` donne `regles-du-serveur`).
 - `config/rpessentials/wiki/fr_fr/<page>.md` : la même page, pour une seule langue (elle passe avant la précédente).
@@ -18,7 +24,7 @@ Entre deux lignes `---`, tout en haut du fichier, une option par ligne :
 - `order: 10` : plus petit en premier dans sa section (sans rien, après les pages du mod).
 
 ## Le texte
-- Première ligne : un titre précédé de « # ». Ensuite : « # », « ## », « ### » et « #### » pour les titres, du plus grand au plus petit, « - » pour une liste (deux espaces devant : un niveau de plus), « > » pour une astuce, « --- » pour une ligne.
+- Première ligne : un titre précédé de « # ». Ensuite : « # », « ## », « ### » et « #### » pour les titres, du plus grand au plus petit, « - » pour une liste (deux espaces devant : un niveau de plus), « 1. » pour des étapes, « > » pour une astuce, « --- » pour une ligne.
 - **Gras** entre deux paires d'étoiles, *italique* entre deux étoiles, __souligné__, ~~barré~~.
 - Couleurs : `&a`, `&#FF8800`, `<#FF8800>` et les dégradés `<grad:#FF5555:#5555FF>texte</grad>` ; `&r` revient à la couleur de la ligne.
 - Du code entre deux accents graves ; un code qui commence par / est une commande, qui va dans le chat au clic : `/rp wiki`.
@@ -63,3 +69,6 @@ Exemple : [la distance du chat de proximité](config:chat:Chat System.proximityC
 - Le module **Wiki** l'éteint pour tout le monde ; [qui peut l'ouvrir](config:modules:Wiki.wikiAccess) : tout le monde ou le staff.
 - `/rpessentials wiki show <joueurs> [page] [titre]` ouvre une page chez des joueurs (le règlement, par exemple).
 - Les textes du serveur d'une page réservée (perms) ne sont envoyés qu'à ceux qui peuvent la lire ; quand le wiki est éteint, ou réservé au staff, rien du serveur n'est envoyé aux autres.
+
+---
+> Plus de détails : [In-game Wiki](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/15.-In-game-Wiki) sur le wiki GitHub (en anglais).

@@ -1,20 +1,30 @@
 # Modules et préréglages
-Le mod est fait de 34 modules. Un module éteint disparaît pour tout le monde (commandes, événements, écrans) ; ses réglages et ses données sont gardés et reviennent quand on le rallume.
+Chaque partie du mod est un module : éteins ce que ton serveur n'utilise pas.
 
-## Où les changer
-- La page **Modules** du Gestionnaire de Config : allumer ou éteindre, puis Appliquer (éteindre demande une confirmation).
-- `/rpessentials setup` : la même chose dans le chat.
-- `/rpessentials setup wizard` : l'assistant de configuration, pas à pas.
+## Mise en place rapide
+1. Tape `/rpessentials setup wizard` : il te demande ce que tu veux, étape par étape.
+2. Ou choisis un préréglage dans `/rpessentials setup` : **RP complet**, **RP léger** ou **Outils staff**.
+3. Clique sur un module pour l'allumer ou l'éteindre (éteindre demande une confirmation).
+4. Changé d'avis ? `/rpessentials setup undo` remet les modules comme avant le dernier préréglage.
+
+## Ce que fait un module
+- Un module éteint disparaît pour tout le monde : ses commandes, événements, écrans et pages du wiki.
+- Ses réglages et ses données sont gardés, et reviennent quand on le rallume.
+- Les mêmes interrupteurs sont sur la page **Modules** du Config Manager (puis Appliquer).
 
 ## Préréglages
-- **RP complet** : tout. **RP léger** : sans métiers, dés, Death RP ni zones nommées. **Outils staff** : modération, horaires, bienvenue, sauvegardes, Discord, wiki.
+- **RP complet** : tout. **RP léger** : sans métiers, dés, mort RP ni zones nommées. **Outils staff** : modération, horaires, bienvenue, sauvegardes, Discord, wiki.
 - Un préréglage ne change que les modules et l'affichage. Il demande une confirmation et fait une sauvegarde avant.
-- `/rpessentials setup undo` remet les modules comme avant le dernier préréglage ; encore une fois pour celui d'avant (les 5 derniers).
-- `/rpessentials setup preset save <nom>` garde les modules et l'affichage actuels comme préréglage du serveur (un bouton à côté des autres, aussi dans le Config Manager) ; `preset <nom>` l'applique comme les autres, `preset delete <nom>` le supprime.
+- `/rpessentials setup undo` revient en arrière un préréglage à la fois (les 5 derniers).
+
+## Tes propres préréglages
+1. Règle les modules et l'affichage comme tu les veux.
+2. `/rpessentials setup preset save <nom>` : un nouveau bouton apparaît à côté des autres.
+3. `/rpessentials setup preset <nom>` l'applique, `preset delete <nom>` le supprime.
 
 ## Affichage
-- [Affichage](config:modules:Display.configManagerView) **Simple** : le Gestionnaire de Config masque les options avancées tant qu'elles ont leur valeur par défaut. **Avancé** : tout est affiché.
-> Une option avancée affichée a une ligne violette et une étoile ; elle reste affichée si elle a été modifiée dans un fichier.
+- [Affichage](config:modules:Display.configManagerView) **Simple** : le Config Manager cache les options avancées tant qu'elles ont leur valeur par défaut. **Avancé** : tout est affiché.
+> Une option avancée affichée a une ligne violette et une étoile ; elle reste affichée si elle a été changée dans un fichier.
 
-## Wiki
-- Le module **Wiki** l'éteint pour tout le monde ; [Qui peut ouvrir le wiki](config:modules:Wiki.wikiAccess) le réserve au staff.
+---
+> Plus de détails : [Modules & Presets](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/14.-Modules-&-Presets) sur le wiki GitHub (en anglais).

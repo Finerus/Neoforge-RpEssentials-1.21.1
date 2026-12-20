@@ -1,10 +1,18 @@
 # Serveur
-## Sauvegardes
-Les données du mod sont sauvegardées régulièrement dans le monde (`data/rpessentials-backups`). `/rpessentials config backup` en fait une tout de suite. Les préréglages en font une avant de s'appliquer.
+Sauvegardes, Discord et la whitelist automatique.
 
-## Discord
-Les événements du staff (signalements, avertissements, mutes, Death RP, permis, notes, horaires) peuvent être envoyés sur Discord par un webhook.
-- Réglages dans le fichier Core (section Discord Webhook) ; `/rpessentials discord test` pour essayer.
+## Mise en place rapide (Discord)
+1. Dans Discord : paramètres du salon > Intégrations > Webhooks > Nouveau webhook, copie son URL.
+2. Colle-la dans [l'URL du webhook](config:core:Discord Webhook.discordWebhookUrl) (fichier Core).
+3. Vérifie : `/rpessentials discord test`.
+> L'URL est comme un mot de passe : si elle fuite, supprime le webhook dans Discord et crées-en un nouveau.
+
+## Sauvegardes
+- Les données du mod sont sauvegardées régulièrement dans le monde (`data/rpessentials-backups`).
+- `/rpessentials config backup` en fait une tout de suite. Les préréglages en font une avant de s'appliquer.
 
 ## Whitelist automatique
-Le serveur peut retirer de la whitelist, chaque nuit, les joueurs qui ne se sont pas connectés depuis un certain nombre de jours (il faut les dernières connexions). Le droit `rpessentials.bypass.autounwhitelist` protège un joueur.
+Chaque nuit, le serveur peut retirer de la whitelist les joueurs qui ne se sont pas connectés depuis un certain nombre de jours. La permission `rpessentials.bypass.autounwhitelist` protège un joueur.
+
+---
+> Plus de détails : [Staff Tools](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/09.-Staff-Tools#discord-webhook) sur le wiki GitHub (en anglais).

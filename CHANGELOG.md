@@ -1,8 +1,6 @@
 # Changelog - Rp Essentials
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
-
 ## [6.3.0]
 
 ### Breaking Changes
@@ -16,6 +14,7 @@ All notable changes to this project will be documented in this file.
 * **Presets:** `/rpessentials setup preset full|light|staff` (Full RP, Light RP without professions, dice, Death RP and named zones, Staff tools). A preset only changes the module switches and the display mode, lists what it changes, must be confirmed, makes a backup first, and `/rpessentials setup undo` puts everything back (the last 5 presets, one after the other). The staff online are told, and it is written in the log.
 * **Presets of the server:** `/rpessentials setup preset save <name>` keeps the modules and the display mode of the moment (`customPresets` in `rpessentials-modules.toml`); `preset <name>` applies it with the same confirmation, backup and undo, `preset delete <name>` removes it. Shown next to the others in `/rpessentials setup` and in the Modules page of the Config Manager.
 * **`/rpessentials setup`:** list of the modules by group, click one to turn it on or off (turning off asks for a confirmation), and the presets. New node `rpessentials.config.modules` (OP 3).
+* **`/rp help`:** lists `/rp wiki` to who may open the wiki and `/rpessentials setup` to who may change the modules (also on servers that changed their help text), and no longer lists the commands of a module turned off.
 * **Modules page in the Config Manager:** the modules by group with their translated name and description, the presets and the undo as red buttons (a second click applies them, with the same backup, notice and log as the command), and the display mode. Turning modules off with Apply asks once more.
 * **First setup wizard:** on each server, the staff who may change the modules (`rpessentials.config.modules`) get an invite in the chat at login (after the welcome message) and the wizard at the first opening of the Config Manager. Four steps: welcome, preset (or keep the current modules), display, summary with the list of changes; then a short tutorial of where everything is. Nothing changes before the red Apply button is clicked twice (backup first, staff told, written in the log). **Later** asks again at the next login, **Cancel** stops asking (after a confirmation). Also `/rpessentials setup wizard`, `later` and `dismiss`.
 * **Messages step in the wizard:** CONFIG (texts of the config, one language) or MOD (translations of the mod), the language, and whether it is forced; the texts that are always translated by hand are listed.

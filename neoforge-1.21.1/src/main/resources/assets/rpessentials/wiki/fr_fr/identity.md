@@ -1,10 +1,17 @@
 # Identité et pseudos
 Sur un serveur RP, chaque joueur peut avoir un pseudo de personnage, affiché dans le chat, la liste des joueurs et au-dessus de la tête.
 
+## En bref
+- Le staff donne les pseudos, et connaît toujours ton nom Minecraft.
+- `/rp selfnick <pseudo>` : choisir ton propre pseudo, si le serveur le permet.
+- Les noms des joueurs éloignés peuvent être floutés : approche-toi pour reconnaître quelqu'un.
+
 ## Pseudos
-- Le staff donne les pseudos. Ton nom Minecraft reste connu du staff.
-- `/whois <pseudo>` : retrouver le nom Minecraft derrière un pseudo, si tu en as le droit.
-- `/rp selfnick <pseudo>` : choisir toi-même ton pseudo, si le serveur l'autorise. Un délai peut s'appliquer entre deux changements.
+- `/whois <pseudo>` : le nom Minecraft derrière un pseudo, si tu as le droit.
+- `/rp selfnick` peut avoir un délai entre deux changements.
 
 ## Noms floutés
-Le serveur peut flouter les noms des joueurs éloignés, dans la liste des joueurs et au-dessus des têtes : il faut s'approcher pour reconnaître quelqu'un. S'accroupir peut aussi réduire la distance à laquelle on te voit.
+Le serveur peut flouter les noms des joueurs éloignés, dans la liste des joueurs et au-dessus des têtes. S'accroupir peut aussi réduire la distance à laquelle on te voit.
+
+---
+> Plus de détails : [Identity & Character Sheets](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/02.-Identity-&-Character-Sheets) sur le wiki GitHub (en anglais).

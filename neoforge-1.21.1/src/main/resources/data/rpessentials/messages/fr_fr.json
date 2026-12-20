@@ -273,6 +273,8 @@
   "Staff Nicknames.whoisHover": "§7Cliquez pour ouvrir NameMC",
   "Staff Nicknames.whoisMc": "§7MC : §f{player} §8| §7UUID : ",
   "Staff Nicknames.whoisNick": " §8| §7Pseudo : §r{nick}",
+  "Staff Help.wikiLine": "§e/rp wiki §8[page] : §7Le guide du serveur, en jeu",
+  "Staff Help.setupLine": "§e/rpessentials setup : §7Modules et préréglages (éteindre ce qui ne sert pas)",
   "Staff Help.title": "§6§lRpEssentials §8— §7Commandes",
   "Staff Help.publicCommands": "§e/list : §7Joueurs en ligne avec leurs pseudos\n§e/schedule : §7Horaires et état du serveur\n§e/msg §8<joueur> <msg> : §7Message privé\n§e/r §8<msg> : §7Répondre au dernier message\n§e/roll §8[dé] : §7Lancer un dé\n§e/rp action §8<action> : §7Action RP (/me)\n§e/rp commerce §8<msg> : §7Annonce commerciale\n§e/rp selfnick §8[pseudo] : §7Choisir votre pseudo",
   "Staff Help.staffTitle": "§c§lStaff",

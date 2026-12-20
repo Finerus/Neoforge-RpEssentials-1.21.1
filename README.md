@@ -12,19 +12,19 @@ Full documentation, configuration reference and setup guides now live on the **[
 
 | Feature                                                                                | Wiki page                                                                                                                   |
 |:---------------------------------------------------------------------------------------|:----------------------------------------------------------------------------------------------------------------------------|
-| Name obfuscation, nicknames, nametags, character sheets                                | [Identity System](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/02.-Identity-System)                         |
+| Name obfuscation, nicknames, nametags, character sheets                                | [Identity System](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/02.-Identity-&-Character-Sheets)                         |
 | Professions, licenses, crafting/equipment/container restrictions                       | [Profession & License System](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/03.-Profession-&-License-System) |
-| Warns, mutes, temp bans, reports, staff notes, player history, vanish, Discord webhook | [Moderation System](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/04.-Moderation-System)                     |
+| Warns, mutes, temp bans, reports, staff notes, player history, vanish, Discord webhook | [Moderation System](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/04.-Moderation-&-Reports)                     |
 | Chat formatting, private messages, join/leave, announcements                           | [Chat System](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/06.-Chat-System)                                 |
 | Opening hours, welcome message, Death Hours, HRP Hours                                 | [Server Schedule](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/05.-Server-Schedule)                         |
-| Permanent death system                                                                 | [Death RP](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/07.-Death-RP)                                       |
-| Distance warnings (square or circle) and named zones                                   | [World Border & Zones](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/08.-World-Border-&-Zones)               |
+| Permanent death system                                                                 | [Death RP](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/07.-World-&-Death-RP#death-rp)                                       |
+| Distance warnings (square or circle) and named zones                                   | [World Border & Zones](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/07.-World-&-Death-RP)               |
 | Silent commands, platforms, roles & permissions, dice, auto unwhitelist                | [Staff Tools](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/09.-Staff-Tools)                                 |
-| In game Config Manager GUI (search, value checks)                                      | [Config Manager GUI](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/10.-Config-Manager-GUI)                   |
+| In game Config Manager GUI (search, value checks)                                      | [Config Manager GUI](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/10.-Config-Manager-&-Files)                   |
 | Modules (turn any part of the mod off), presets, first setup wizard                    | In game: `/rpessentials setup`                                                                                              |
 | In game wiki, written and edited by the staff                                          | In game: `/rp wiki`                                                                                                         |
 | Full command list                                                                      | [Commands](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/11.-Commands)                                       |
-| Config files and data storage                                                          | [Configuration Files](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/12.-Configuration-Files)                 |
+| Config files and data storage                                                          | [Configuration Files](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/10.-Config-Manager-&-Files#configuration-files)                 |
 
 ---
 

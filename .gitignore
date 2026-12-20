@@ -92,3 +92,4 @@ repo
 
 # Local backups (see backups/*/LISEZMOI.md)
 /backups/
+/gui_templates/

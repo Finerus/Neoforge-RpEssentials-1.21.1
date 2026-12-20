@@ -1,7 +1,16 @@
 # Roles and permissions
-Each permission of the mod is a node `rpessentials.<...>`. Roles group permissions; without a role, OP levels apply.
-- `/rpessentials setrole <player> <role>`: give a role. The `admin` role has every permission (`rpessentials.*`).
-- The **Roles** screen: create and edit the roles and their permissions.
-- A role change applies at once, without logging out.
-- LuckPerms: groups can be used as roles, and permissions are read from LuckPerms when it is installed.
+Who may do what. Each permission of the mod is a node `rpessentials.<...>`; roles group permissions.
+
+## Set it up quickly
+1. Give yourself the admin role: `/rpessentials setrole <you> admin` (it has every permission).
+2. Open the **Roles** screen (tab of the profession editor) to see the roles and their permissions.
+3. Create the roles of your staff (moderator, builder...) and tick their permissions.
+4. Give them: `/rpessentials setrole <player> <role>`. It applies at once, without logging out.
+
+## Good to know
+- Without a role, OP levels apply.
+- With LuckPerms, a group named like a role gives that role, and permissions are read from LuckPerms.
 > On a new server, type `rpessentials setrole <player> admin` in the console to get the first admin.
+
+---
+> More details: [Roles & Permissions](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/12.-Roles-&-Permissions) on the GitHub wiki.

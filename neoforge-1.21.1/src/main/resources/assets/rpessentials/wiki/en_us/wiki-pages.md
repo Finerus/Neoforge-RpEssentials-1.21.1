@@ -1,6 +1,12 @@
 # Writing pages
 The server can add its own pages (lore, rules, guides...) or replace those of the mod, without building anything: they are text files in the folder of the server.
 
+## Set it up quickly
+1. Open the folder `config/rpessentials/wiki/` of the server.
+2. Make a file `Server rules.md`, write `# Server rules` on the first line, then your text.
+3. Save: the page is in the wiki within 2 seconds, as `server-rules`.
+4. Or in game: **New** at the bottom of the wiki (permission `wiki.edit`).
+
 ## Where to put them
 - `config/rpessentials/wiki/<page>.md`: a page, for every language. The name of the file becomes the name of the page (`Server rules.md` gives `server-rules`).
 - `config/rpessentials/wiki/en_us/<page>.md`: the same page, for one language (it goes before the one above).
@@ -18,7 +24,7 @@ Between two lines `---`, at the very top of the file, one option per line:
 - `order: 10`: smaller first in its section (without it, after the pages of the mod).
 
 ## The text
-- First line: a title after "# ". Then: "# ", "## ", "### " and "#### " for headings, from the biggest to the smallest, "- " for a list (two spaces before: one level more), "> " for a tip, "---" for a line.
+- First line: a title after "# ". Then: "# ", "## ", "### " and "#### " for headings, from the biggest to the smallest, "- " for a list (two spaces before: one level more), "1. " for steps, "1. " for steps, "> " for a tip, "---" for a line.
 - **Bold** between two pairs of stars, *italic* between two stars, __underlined__, ~~struck~~.
 - Colors: `&a`, `&#FF8800`, `<#FF8800>` and gradients `<grad:#FF5555:#5555FF>text</grad>`; `&r` goes back to the color of the line.
 - Code between two backticks; a code starting with / is a command, which goes into the chat on click: `/rp wiki`.
@@ -63,3 +69,6 @@ Example: [the distance of the proximity chat](config:chat:Chat System.proximityC
 - The **Wiki** module turns it off for everyone; [who may open it](config:modules:Wiki.wikiAccess): everyone or the staff.
 - `/rpessentials wiki show <players> [page] [heading]` opens a page for some players (the rules, for example).
 - The texts of the server of a page kept for some permissions are only sent to those who can read it; while the wiki is off, or kept for the staff, nothing of the server is sent to the others.
+
+---
+> More details: [In-game Wiki](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/15.-In-game-Wiki) on the GitHub wiki.

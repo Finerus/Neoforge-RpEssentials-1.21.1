@@ -254,16 +254,37 @@ public class RpNicknameCommands {
         return 1;
     }
 
+    /** The lines of a help text, without those of a command whose module is turned off ("/roll" while dice is off). */
+    static String helpLines(String text) {
+        StringBuilder out = new StringBuilder();
+        for (String line : text.split("\n")) {
+            String plain = line.replaceAll("§.", "").trim();
+            boolean off = false;
+            if (plain.startsWith("/")) {
+                String cmd = plain.substring(1).replaceAll("[:\\[<].*$", "").trim();
+                for (net.rp.rpessentials.module.RpModule m : net.rp.rpessentials.module.RpModule.values()) {
+                    if (m.on()) continue;
+                    for (String c : m.commands()) if (cmd.equals(c) || cmd.startsWith(c + " ")) off = true;
+                }
+            }
+            if (!off) out.append(line).append("\n");
+        }
+        return out.toString();
+    }
+
     public static int showHelpPublic(CommandContext<CommandSourceStack> ctx, boolean isStaff) {
         StringBuilder sb = new StringBuilder();
         CommandSourceStack src = ctx.getSource();
         sb.append(Msg.get(src, MessagesConfig.STAFF_HELP_TITLE)).append("\n");
         sb.append("§6§m                              §r\n");
-        sb.append(Msg.get(src, MessagesConfig.STAFF_HELP_PUBLIC)).append("\n");
+        sb.append(helpLines(Msg.get(src, MessagesConfig.STAFF_HELP_PUBLIC)));
+        if (net.rp.rpessentials.module.Modules.wikiAllowed(src)) sb.append(Msg.get(src, MessagesConfig.STAFF_HELP_WIKI)).append("\n");
         if (isStaff) {
             sb.append("§6§m                              §r\n");
             sb.append(Msg.get(src, MessagesConfig.STAFF_HELP_STAFF_TITLE)).append("\n");
-            sb.append(Msg.get(src, MessagesConfig.STAFF_HELP_STAFF)).append("\n");
+            sb.append(helpLines(Msg.get(src, MessagesConfig.STAFF_HELP_STAFF)));
+            if (net.rp.rpessentials.permission.RpPerms.has(src, net.rp.rpessentials.permission.RpPerm.CONFIG_MODULES))
+                sb.append(Msg.get(src, MessagesConfig.STAFF_HELP_SETUP)).append("\n");
         }
         sb.append("§6§m                              §r");
         String msg = sb.toString();

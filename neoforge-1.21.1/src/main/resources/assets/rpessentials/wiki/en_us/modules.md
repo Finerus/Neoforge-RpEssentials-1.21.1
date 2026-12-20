@@ -1,20 +1,30 @@
 # Modules and presets
-The mod is made of 34 modules. A module turned off disappears for everyone (commands, events, screens); its settings and data are kept and come back when it is turned on again.
+Every part of the mod is a module: turn off what your server does not use.
 
-## Where to change them
-- The **Modules** page of the Config Manager: turn on or off, then Apply (turning off asks for a confirmation).
-- `/rpessentials setup`: the same in the chat.
-- `/rpessentials setup wizard`: the setup wizard, step by step.
+## Set it up quickly
+1. Type `/rpessentials setup wizard`: it asks what you want, step by step.
+2. Or choose a preset in `/rpessentials setup`: **Full RP**, **Light RP** or **Staff tools**.
+3. Click a module there to turn it on or off (turning off asks for a confirmation).
+4. Changed your mind? `/rpessentials setup undo` puts the modules back as before the last preset.
+
+## What a module does
+- A module turned off disappears for everyone: its commands, events, screens and wiki pages.
+- Its settings and data are kept, and come back when it is turned on again.
+- The same switches are on the **Modules** page of the Config Manager (then Apply).
 
 ## Presets
 - **Full RP**: everything. **Light RP**: without professions, dice, Death RP and named zones. **Staff tools**: moderation, opening hours, welcome, backups, Discord, wiki.
 - A preset only changes the modules and the display. It asks for a confirmation and makes a backup first.
-- `/rpessentials setup undo` puts the modules back as before the last preset; again for the one before (the last 5).
-- `/rpessentials setup preset save <name>` keeps the modules and the display as they are now as a preset of the server (a button next to the others, also in the Config Manager); `preset <name>` applies it like the others, `preset delete <name>` removes it.
+- `/rpessentials setup undo` goes back one preset at a time (the last 5).
+
+## Your own presets
+1. Set the modules and the display as you want them.
+2. `/rpessentials setup preset save <name>`: a new button appears next to the others.
+3. `/rpessentials setup preset <name>` applies it, `preset delete <name>` removes it.
 
 ## Display
 - [Display](config:modules:Display.configManagerView) **Simple**: the Config Manager hides the advanced options while they have their default value. **Advanced**: everything is shown.
 > An advanced option shown has a purple row and a star; it stays shown when it was changed in a file.
 
-## Wiki
-- The **Wiki** module turns it off for everyone; [Who may open the wiki](config:modules:Wiki.wikiAccess) keeps it for the staff.
+---
+> More details: [Modules & Presets](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/14.-Modules-&-Presets) on the GitHub wiki.
