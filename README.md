@@ -1,6 +1,6 @@
 # RpEssentials
 
-**Rp Essentials** is a comprehensive both client & server side utility mod built for immersive Roleplay servers running Minecraft 1.21.1 on NeoForge or Minecraft 1.20.1 on Forge and NeoForge. It covers identity obfuscation, professions and licenses, moderation, chat formatting, server scheduling, Death RP, world border and zones, and more, all configurable in real time without restarts.
+**Rp Essentials** is a comprehensive both client & server side utility mod built for immersive Roleplay servers running Minecraft 1.21.1 on NeoForge or Minecraft 1.20.1 on Forge and NeoForge. It covers identity obfuscation, professions and licenses, moderation, chat formatting, server scheduling, Death RP, world border and zones, and more, all configurable in real time without restarts. Every part can be turned off on its own, and an in game wiki explains the mod to your players and staff.
 
 > Current version: **6.3.0**. Full changelog on [Modrinth](https://modrinth.com/mod/rp-essentials/changelog).
 
@@ -10,21 +10,24 @@ Full documentation, configuration reference and setup guides now live on the **[
 
 ## Feature overview
 
-| Feature                                                                                | Wiki page                                                                                                                   |
-|:---------------------------------------------------------------------------------------|:----------------------------------------------------------------------------------------------------------------------------|
-| Name obfuscation, nicknames, nametags, character sheets                                | [Identity System](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/02.-Identity-&-Character-Sheets)                         |
-| Professions, licenses, crafting/equipment/container restrictions                       | [Profession & License System](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/03.-Profession-&-License-System) |
-| Warns, mutes, temp bans, reports, staff notes, player history, vanish, Discord webhook | [Moderation System](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/04.-Moderation-&-Reports)                     |
-| Chat formatting, private messages, join/leave, announcements                           | [Chat System](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/06.-Chat-System)                                 |
-| Opening hours, welcome message, Death Hours, HRP Hours                                 | [Server Schedule](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/05.-Server-Schedule)                         |
-| Permanent death system                                                                 | [Death RP](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/07.-World-&-Death-RP#death-rp)                                       |
-| Distance warnings (square or circle) and named zones                                   | [World Border & Zones](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/07.-World-&-Death-RP)               |
-| Silent commands, platforms, roles & permissions, dice, auto unwhitelist                | [Staff Tools](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/09.-Staff-Tools)                                 |
-| In game Config Manager GUI (search, value checks)                                      | [Config Manager GUI](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/10.-Config-Manager-&-Files)                   |
-| Modules (turn any part of the mod off), presets, first setup wizard                    | In game: `/rpessentials setup`                                                                                              |
-| In game wiki, written and edited by the staff                                          | In game: `/rp wiki`                                                                                                         |
-| Full command list                                                                      | [Commands](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/11.-Commands)                                       |
-| Config files and data storage                                                          | [Configuration Files](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/10.-Config-Manager-&-Files#configuration-files)                 |
+| Feature                                                                                    | Wiki page                                                                                                                   |
+|:-------------------------------------------------------------------------------------------|:----------------------------------------------------------------------------------------------------------------------------|
+| Modules: turn any part of the mod off, presets, first setup wizard (`/rpessentials setup`) | [Modules & Presets](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/14.-Modules-&-Presets)                     |
+| In game wiki (`/rp wiki`): a simple guide for players and staff, pages of your own server  | [In-game Wiki](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/15.-In-game-Wiki)                               |
+| Name obfuscation, nicknames, nametags, character sheets                                    | [Identity & Character Sheets](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/02.-Identity-&-Character-Sheets) |
+| Professions, licenses, crafting/equipment/container restrictions                           | [Profession & License System](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/03.-Profession-&-License-System) |
+| Chat formatting, proximity chat, private messages, join/leave                              | [Chat System](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/06.-Chat-System)                                 |
+| RP actions, announcements, AFK and spawn, dice                                             | [RP Commands & Dice](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/08.-RP-Commands-&-Dice)                   |
+| Opening hours, welcome message, Death Hours, HRP Hours                                     | [Server Schedule](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/05.-Server-Schedule)                         |
+| World border (square or circle), named zones, permanent death (Death RP)                   | [World & Death RP](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/07.-World-&-Death-RP)                       |
+| Roles, permissions, LuckPerms sync                                                         | [Roles & Permissions](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/12.-Roles-&-Permissions)                 |
+| Warns, mutes, exclusions, staff notes, reports, player history                             | [Moderation & Reports](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/04.-Moderation-&-Reports)               |
+| Player profiles and the Manage tab                                                         | [Player Management](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/13.-Player-Management)                     |
+| Silent commands, platforms, vanish, backups, Discord webhook                               | [Staff Tools](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/09.-Staff-Tools)                                 |
+| In game Config Manager, config files and data storage                                      | [Config Manager & Files](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/10.-Config-Manager-&-Files)           |
+| Full command list                                                                          | [Commands](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/11.-Commands)                                       |
+| API for other mods                                                                         | [Developer API](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/16.-Developer-API)                             |
+| What changed in each version, update checklists                                            | [Version Changes](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/17.-Version-Changes)                         |
 
 ---
 
@@ -75,7 +78,8 @@ ImmersiveMessages and TxniLib are only required client side if you use the `IMME
 2. Place the JAR in your server's `mods/` folder.
 3. Optionally install [LuckPerms](https://luckperms.net/) for prefix/suffix and group based staff permissions.
 4. Start the server, all config files are generated automatically under `config/rpessentials/`.
-5. Reload in game with `/rpessentials config reload` after editing, or restart the server.
+5. Join with an admin account: the setup wizard offers to choose what your server uses (or type `/rpessentials setup`). Nothing changes until you confirm.
+6. Read `/rp wiki` in game for a quick setup of each part, and edit the files in `config/rpessentials/` or the in game Config Manager. After editing a file by hand, `/rpessentials config reload` (no restart needed).
 
 See the [Installation](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/01.-Installation) wiki page for details.
 
