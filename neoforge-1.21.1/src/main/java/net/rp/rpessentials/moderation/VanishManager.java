@@ -62,7 +62,7 @@ public final class VanishManager {
         return Cfg.get(v, v.getDefault());
     }
 
-    public static boolean enabled() { return opt(ModerationConfig.ENABLE_VANISH); }
+    public static boolean enabled() { return net.rp.rpessentials.module.RpModule.VANISH.on() && opt(ModerationConfig.ENABLE_VANISH); }
 
     public static boolean hides(Aspect a) {
         if (!enabled()) return false;
@@ -376,7 +376,7 @@ public final class VanishManager {
         Component c;
         String mark;
         if (Cfg.ready(ChatConfig.SPEC, ModerationConfig.SPEC)) {
-            if (ChatConfig.ENABLE_CUSTOM_JOIN_LEAVE.get()) {
+            if (net.rp.rpessentials.module.RpModule.JOIN_LEAVE.on() && ChatConfig.ENABLE_CUSTOM_JOIN_LEAVE.get()) {
                 String raw = join ? ChatConfig.JOIN_MESSAGE.get() : ChatConfig.LEAVE_MESSAGE.get();
                 if (raw == null || raw.isBlank() || "none".equalsIgnoreCase(raw)) return;
                 c = ColorHelper.parseColors(ColorHelper.translateAlternateColorCodes(

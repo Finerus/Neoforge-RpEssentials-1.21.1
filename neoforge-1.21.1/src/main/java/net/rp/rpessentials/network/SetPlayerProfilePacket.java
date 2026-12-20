@@ -128,7 +128,9 @@ public record SetPlayerProfilePacket(
             return;
         }
 
-        if ((packet.resetNickname() || !packet.nickname().isBlank()) && refused(admin, RpPerm.NICK_OTHERS)) {
+        if (!net.rp.rpessentials.module.RpModule.NICKNAMES.on()) {
+            // Nicknames module off: the nickname is left as it is.
+        } else if ((packet.resetNickname() || !packet.nickname().isBlank()) && refused(admin, RpPerm.NICK_OTHERS)) {
             // Told to the staff member by refused().
         } else if (packet.resetNickname()) {
             net.rp.rpessentials.profession.PendingProfileManager.setNickname(packet.targetUuid(), "");
@@ -208,7 +210,9 @@ public record SetPlayerProfilePacket(
                 ServerLang.get(admin, MessagesConfig.GUI_PROFILE_UPDATED, "player", targetName));
 
         // ── 1. Nickname ───────────────────────────────────────────────────────
-        if ((packet.resetNickname() || !packet.nickname().isBlank()) && refused(admin, RpPerm.NICK_OTHERS)) {
+        if (!net.rp.rpessentials.module.RpModule.NICKNAMES.on()) {
+            // Nicknames module off: the nickname is left as it is.
+        } else if ((packet.resetNickname() || !packet.nickname().isBlank()) && refused(admin, RpPerm.NICK_OTHERS)) {
             // Told to the staff member by refused().
         } else if (packet.resetNickname()) {
             NicknameManager.removeNickname(target.getUUID(), admin.getGameProfile().getName());

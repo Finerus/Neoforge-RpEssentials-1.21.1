@@ -157,7 +157,7 @@ public class LastConnectionManager {
 
     public static void tickAutoUnwhitelist(MinecraftServer server) {
         if (Cfg.ready(ModerationConfig.SPEC)) {
-            if (!ModerationConfig.AUTO_UNWHITELIST_ENABLED.get()) return;
+            if (!net.rp.rpessentials.module.RpModule.AUTO_UNWHITELIST.on() || !ModerationConfig.AUTO_UNWHITELIST_ENABLED.get()) return;
             if (!ModerationConfig.ENABLE_LAST_CONNECTION.get()) return;
         } else { return; }
 

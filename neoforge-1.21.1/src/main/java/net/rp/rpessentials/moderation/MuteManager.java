@@ -183,6 +183,7 @@ public class MuteManager {
      * Supprime automatiquement les mutes expirés.
      */
     public static boolean isMuted(UUID playerUUID) {
+        if (!net.rp.rpessentials.module.RpModule.MUTES.on()) return false;
         ensureInitialized();
         MuteEntry entry = mutes.get(playerUUID);
         if (entry == null) return false;

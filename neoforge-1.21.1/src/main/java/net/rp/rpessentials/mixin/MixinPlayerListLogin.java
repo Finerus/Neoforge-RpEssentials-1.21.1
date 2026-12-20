@@ -11,13 +11,21 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.net.SocketAddress;
 
-/** The schedule refuses a player like the whitelist does, after the vanilla checks (ban, whitelist, full server). */
+/**
+ * After the vanilla checks (ban, whitelist, full server): a player excluded until the next session, then the schedule,
+ * refused like the whitelist does.
+ */
 @Mixin(PlayerList.class)
 public abstract class MixinPlayerListLogin {
 
     @Inject(method = "canPlayerLogin", at = @At("RETURN"), cancellable = true, remap = false)
     private void rpessentials$schedule(SocketAddress address, GameProfile profile, CallbackInfoReturnable<Component> cir) {
         if (cir.getReturnValue() != null) return;
+        Component excluded = net.rp.rpessentials.moderation.SessionBanManager.refusal(profile);
+        if (excluded != null) {
+            cir.setReturnValue(excluded);
+            return;
+        }
         Component refusal = ScheduleGate.refusal(((PlayerList) (Object) this).getServer(), profile);
         if (refusal != null) cir.setReturnValue(refusal);
     }

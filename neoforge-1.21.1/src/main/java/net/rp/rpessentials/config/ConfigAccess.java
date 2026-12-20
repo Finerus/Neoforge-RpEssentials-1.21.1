@@ -20,7 +20,9 @@ import java.util.function.Predicate;
  *   <li>{@link #sensitive}: only seen and changed with {@code rpessentials.config.sensitive};</li>
  *   <li>{@link #secret}: sensitive, and shown as stars in the messages and the log;</li>
  *   <li>{@link #node} / {@link #file}: the option (or the whole file) does the same thing as a command with its own
- *       node, so it needs this node too (Config Manager and /rpessentials config set).</li>
+ *       node, so it needs this node too (Config Manager and /rpessentials config set);</li>
+ *   <li>{@link #advanced} / {@link #advancedFile}: hidden by the Config Manager in the Simple display mode
+ *       (shown anyway once changed). Only what is shown changes, never who may change it.</li>
  * </ul>
  * Filled while the config classes load, only read afterwards. Identity maps: on Forge the hash of a spec reads the
  * whole config.
@@ -32,6 +34,9 @@ public final class ConfigAccess {
     private static final Set<String> SECRET_KEYS = new HashSet<>();
     private static final Map<ModConfigSpec.ConfigValue<?>, RpPerm> NODES = new IdentityHashMap<>();
     private static final Map<ModConfigSpec, RpPerm> FILES = new IdentityHashMap<>();
+    private static final Set<ModConfigSpec.ConfigValue<?>> ADVANCED = Collections.newSetFromMap(new IdentityHashMap<>());
+    private static final Set<ModConfigSpec> ADVANCED_FILES = Collections.newSetFromMap(new IdentityHashMap<>());
+    private static final Set<ModConfigSpec.ConfigValue<?>> NOT_ADVANCED = Collections.newSetFromMap(new IdentityHashMap<>());
 
     private ConfigAccess() {}
 
@@ -60,6 +65,19 @@ public final class ConfigAccess {
         FILES.put(spec, perm);
     }
 
+    static synchronized void advanced(ModConfigSpec.ConfigValue<?>... options) {
+        ADVANCED.addAll(List.of(options));
+    }
+
+    static synchronized void advancedFile(ModConfigSpec spec) {
+        ADVANCED_FILES.add(spec);
+    }
+
+    /** Options of an {@link #advancedFile} that stay shown in the Simple display mode (settings among texts). */
+    static synchronized void notAdvanced(ModConfigSpec.ConfigValue<?>... options) {
+        NOT_ADVANCED.addAll(List.of(options));
+    }
+
     // ── Use ──────────────────────────────────────────────────────────────────
 
     /** Options of a file that the client needs. */
@@ -83,6 +101,12 @@ public final class ConfigAccess {
         if (node != null && !has.test(node)) return false;
         RpPerm file = FILES.get(spec);
         return file == null || has.test(file);
+    }
+
+    /** True when the Simple display mode hides the option while it has its default value. */
+    public static boolean isAdvanced(ModConfigSpec spec, ModConfigSpec.ConfigValue<?> option) {
+        if (NOT_ADVANCED.contains(option)) return false;
+        return ADVANCED.contains(option) || ADVANCED_FILES.contains(spec);
     }
 
     /** True for the last part of the path of a secret ("discordBotToken"). */

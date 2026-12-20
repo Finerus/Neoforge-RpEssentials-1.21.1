@@ -752,6 +752,14 @@ public class RpModerationCommands {
                 : Msg.get(src, MessagesConfig.STAFF_INSPECT_NONE_GREEN);
         sb.append(Msg.get(src, MessagesConfig.STAFF_INSPECT_MUTE, "value", muteValue)).append("\n");
 
+        net.rp.rpessentials.moderation.SessionBanManager.Entry sessionBan = net.rp.rpessentials.moderation.SessionBanManager.get(uuid);
+        if (sessionBan != null) {
+            sb.append(Msg.get(src, MessagesConfig.STAFF_INSPECT_SESSION_BAN,
+                    "by", sessionBan.by == null ? "?" : sessionBan.by,
+                    "reason", sessionBan.reason == null || sessionBan.reason.isBlank()
+                            ? Msg.get(src, MessagesConfig.STAFF_INSPECT_EMPTY) : sessionBan.reason)).append("\n");
+        }
+
         sb.append(Msg.get(src, MessagesConfig.STAFF_INSPECT_LAST_SEEN, "date",
                 conn != null && conn.lastLogin != null ? String.valueOf(conn.lastLogin) : Msg.get(src, MessagesConfig.STAFF_INSPECT_UNKNOWN))).append("\n");
 

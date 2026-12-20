@@ -68,14 +68,14 @@ public final class RpChatEvents {
     /** RP format and proximity chat, last: the vanilla broadcast is replaced by ours. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onChatFormat(ServerChatEvent event) {
-        if (!Cfg.get(ChatConfig.ENABLE_CHAT_FORMAT, true)) return;
+        if (!net.rp.rpessentials.module.RpModule.CHAT_FORMAT.on() || !Cfg.get(ChatConfig.ENABLE_CHAT_FORMAT, true)) return;
         ServerPlayer player = event.getPlayer();
         String message = event.getRawText();
         if (message.startsWith("/")) return;
 
         event.setCanceled(true);
 
-        boolean proximityEnabled = Cfg.get(ChatConfig.ENABLE_PROXIMITY_CHAT, false);
+        boolean proximityEnabled = net.rp.rpessentials.module.RpModule.PROXIMITY_CHAT.on() && Cfg.get(ChatConfig.ENABLE_PROXIMITY_CHAT, false);
         boolean isGlobal = !proximityEnabled;
         String actualMessage = message;
         if (proximityEnabled) {

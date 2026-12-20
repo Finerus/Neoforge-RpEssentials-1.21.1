@@ -219,7 +219,15 @@ public record RequestOpenGuiPacket(GuiType guiType) implements CustomPacketPaylo
         PacketDistributor.sendToPlayer(admin,
                 new OpenPlayerProfileGuiPacket(players, professionIds, roleIds, platformIds,
                         RpPerms.has(admin, RpPerm.REPORTS)
-                                ? net.rp.rpessentials.moderation.ReportManager.openCountsByTarget() : java.util.Map.of()));
+                                ? net.rp.rpessentials.moderation.ReportManager.openCountsByTarget() : java.util.Map.of(),
+                        sessionBans()));
+    }
+
+    /** Players excluded until the next session: uuid → reason. */
+    private static java.util.Map<java.util.UUID, String> sessionBans() {
+        java.util.Map<java.util.UUID, String> out = new java.util.HashMap<>();
+        net.rp.rpessentials.moderation.SessionBanManager.all().forEach((id, e) -> out.put(id, e.reason == null ? "" : e.reason));
+        return out;
     }
 
     /**
@@ -250,7 +258,7 @@ public record RequestOpenGuiPacket(GuiType guiType) implements CustomPacketPaylo
 
         List<NoteManager.NoteEntry> rawNotes = new ArrayList<>();
         // The notes are only sent to those who may read them.
-        if (RpPerms.has(admin, RpPerm.NOTE)) try { rawNotes = NoteManager.getNotes(uuid); } catch (Exception ignored) {}
+        if (RpPerms.has(admin, RpPerm.NOTE) && net.rp.rpessentials.module.RpModule.NOTES.on()) try { rawNotes = NoteManager.getNotes(uuid); } catch (Exception ignored) {}
         int noteCount = rawNotes.size();
         List<OpenPlayerProfileGuiPacket.PlayerData.NoteEntry> noteEntries = rawNotes.stream()
                 .map(n -> new OpenPlayerProfileGuiPacket.PlayerData.NoteEntry(n.id, n.text, n.displayAuthor(), n.timestamp))
@@ -296,7 +304,7 @@ public record RequestOpenGuiPacket(GuiType guiType) implements CustomPacketPaylo
 
         List<NoteManager.NoteEntry> rawNotes = new ArrayList<>();
         // The notes are only sent to those who may read them.
-        if (RpPerms.has(admin, RpPerm.NOTE)) try { rawNotes = NoteManager.getNotes(uuid); } catch (Exception ignored) {}
+        if (RpPerms.has(admin, RpPerm.NOTE) && net.rp.rpessentials.module.RpModule.NOTES.on()) try { rawNotes = NoteManager.getNotes(uuid); } catch (Exception ignored) {}
         int noteCount = rawNotes.size();
 
         List<OpenPlayerProfileGuiPacket.PlayerData.NoteEntry> noteEntries = rawNotes.stream()
@@ -325,6 +333,8 @@ public record RequestOpenGuiPacket(GuiType guiType) implements CustomPacketPaylo
 
     // ── GUI Config Manager ─────────────────────────────────────────────────────
     private static void handleConfigManagerGui(ServerPlayer player) {
+        // First opening since the login while the first setup waits: the wizard instead (Config Manager when it closes).
+        if (net.rp.rpessentials.module.ModuleSetup.openInsteadOfConfig(player)) return;
         List<ConfigInspector.FileInfo> fileInfos = ConfigInspector.getFileInfos();
         // A file with nothing this staff member may change is not listed.
         List<ConfigGuiFilesPacket.FileEntry> entries = fileInfos.stream()

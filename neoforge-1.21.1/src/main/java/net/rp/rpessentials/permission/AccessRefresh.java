@@ -94,6 +94,8 @@ public final class AccessRefresh {
         // First refresh during the login: the rest is sent by the login itself.
         if (old == null) return;
         ProfessionSyncHelper.syncToPlayer(player);
+        // The texts of the pages kept for some permissions.
+        net.rp.rpessentials.wiki.WikiServer.sync(player);
         TabBlur.resendTo(id);
         SyncNametagDataPacket.broadcastForPlayer(player);
         if (old.opLevel() != now.opLevel() && VanishManager.anyVanished()) VanishManager.refreshAll(server);

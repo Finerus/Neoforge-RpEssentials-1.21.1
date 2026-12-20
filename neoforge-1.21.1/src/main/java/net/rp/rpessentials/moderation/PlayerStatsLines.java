@@ -56,13 +56,18 @@ public final class PlayerStatsLines {
         out.add("");
 
         // ── Discipline ───────────────────────────────────────────────────────
-        out.add(ServerLang.get(v, MessagesConfig.STATS_SECTION_DISCIPLINE));
-        out.add(ServerLang.get(v, MessagesConfig.STATS_WARNS_TOTAL,
-                "total", String.valueOf(WarnManager.getWarns(id).size()),
-                "active", String.valueOf(WarnManager.countActiveWarns(id))));
-        long mutes = HistoryManager.get(id, v).stream().filter(e -> HistoryManager.MUTE.equals(e.type)).count();
-        out.add(ServerLang.get(v, MessagesConfig.STATS_MUTES_TOTAL, "count", String.valueOf(mutes)));
-        out.add("");
+        // Lines of a module that is off are left out.
+        if (net.rp.rpessentials.module.RpModule.WARNS.on() || net.rp.rpessentials.module.RpModule.MUTES.on()) {
+            out.add(ServerLang.get(v, MessagesConfig.STATS_SECTION_DISCIPLINE));
+            if (net.rp.rpessentials.module.RpModule.WARNS.on()) out.add(ServerLang.get(v, MessagesConfig.STATS_WARNS_TOTAL,
+                    "total", String.valueOf(WarnManager.getWarns(id).size()),
+                    "active", String.valueOf(WarnManager.countActiveWarns(id))));
+            if (net.rp.rpessentials.module.RpModule.MUTES.on()) {
+                long mutes = HistoryManager.get(id, v).stream().filter(e -> HistoryManager.MUTE.equals(e.type)).count();
+                out.add(ServerLang.get(v, MessagesConfig.STATS_MUTES_TOTAL, "count", String.valueOf(mutes)));
+            }
+            out.add("");
+        }
 
         // ── Roleplay ─────────────────────────────────────────────────────────
         out.add(ServerLang.get(v, MessagesConfig.STATS_SECTION_RP));
@@ -70,19 +75,19 @@ public final class PlayerStatsLines {
         for (AbsenceManager.AbsenceEntry a : AbsenceManager.getAll()) {
             if (id.toString().equals(a.uuid) && !a.isExpired()) abs = a;
         }
-        out.add(abs == null ? ServerLang.get(v, MessagesConfig.STATS_ABSENCE_NONE)
+        if (net.rp.rpessentials.module.RpModule.ABSENCES.on()) out.add(abs == null ? ServerLang.get(v, MessagesConfig.STATS_ABSENCE_NONE)
                 : ServerLang.get(v, MessagesConfig.STATS_ABSENCE,
                         "reason", abs.reason == null || abs.reason.isBlank() ? "-" : abs.reason,
                         "date", TimeHelper.format(DATE, abs.endsAt)));
         boolean anyTemp = false;
         for (LicenseManager.TempLicenseEntry t : LicenseManager.getAllTempLicenses()) {
-            if (!id.toString().equals(t.targetUUID)) continue;
+            if (!net.rp.rpessentials.module.RpModule.PROFESSIONS.on() || !id.toString().equals(t.targetUUID)) continue;
             anyTemp = true;
             ProfessionRestrictionManager.ProfessionData d = ProfessionRestrictionManager.getProfessionData(t.profession);
             out.add(ServerLang.get(v, MessagesConfig.STATS_TEMP_LICENSE,
                     "profession", d != null ? d.getFormattedName() : t.profession, "date", String.valueOf(t.expiresAt)));
         }
-        if (!anyTemp) out.add(ServerLang.get(v, MessagesConfig.STATS_TEMP_NONE));
+        if (!anyTemp && net.rp.rpessentials.module.RpModule.PROFESSIONS.on()) out.add(ServerLang.get(v, MessagesConfig.STATS_TEMP_NONE));
         // Nicknames history, newest first; the one the player has now is marked "(current)".
         List<String> nicks = new ArrayList<>();
         for (HistoryManager.Entry e : HistoryManager.get(id, v)) {
@@ -102,9 +107,9 @@ public final class PlayerStatsLines {
             if (at < 0) { nicks.add(0, ColorHelper.translateAlternateColorCodes(current)); at = 0; }
             nicks.set(at, nicks.get(at) + " " + ServerLang.get(v, MessagesConfig.STATS_NICK_CURRENT));
         }
-        out.add(nicks.isEmpty() ? ServerLang.get(v, MessagesConfig.STATS_NICKS_NONE)
+        if (net.rp.rpessentials.module.RpModule.NICKNAMES.on()) out.add(nicks.isEmpty() ? ServerLang.get(v, MessagesConfig.STATS_NICKS_NONE)
                 : ServerLang.get(v, MessagesConfig.STATS_NICKS, "list", String.join("§7, §r", nicks)));
-        out.add(ServerLang.get(v, MessagesConfig.STATS_DEATHRP,
+        if (net.rp.rpessentials.module.RpModule.DEATH_RP.on()) out.add(ServerLang.get(v, MessagesConfig.STATS_DEATHRP,
                 "state", ServerLang.get(v, DeathRPManager.isDeathRPEnabled(id) ? MessagesConfig.STATS_ENABLED : MessagesConfig.STATS_DISABLED),
                 "count", String.valueOf(DeathRPManager.getHistory(id).size())));
         out.add("");
@@ -125,7 +130,7 @@ public final class PlayerStatsLines {
         } else {
             out.add(ServerLang.get(v, MessagesConfig.STATS_ROLE_OFFLINE));
         }
-        out.add(ServerLang.get(v, MessagesConfig.STATS_VANISH, "value", VanishManager.isVanished(id)
+        if (net.rp.rpessentials.module.RpModule.VANISH.on()) out.add(ServerLang.get(v, MessagesConfig.STATS_VANISH, "value", VanishManager.isVanished(id)
                 ? ServerLang.get(v, MessagesConfig.STATS_VANISH_LEVEL, "level", String.valueOf(VanishManager.getLevel(id)))
                 : ServerLang.get(v, MessagesConfig.STATS_VISIBLE)));
         return out;

@@ -227,45 +227,7 @@ public class ProfessionEditorScreen extends net.rp.rpessentials.client.skin.Canv
     }
 
     private static List<ItemStack> resolveIcons(String raw) {
-        String clean = (raw.contains(";") ? raw.substring(0, raw.indexOf(';')) : raw).trim();
-        List<ItemStack> out = new ArrayList<>();
-        if (clean.isEmpty()) return out;
-        if (clean.startsWith("#")) {
-            ResourceLocation rl = ResourceLocation.tryParse(clean.substring(1));
-            if (rl == null) return out;
-            BuiltInRegistries.ITEM.getTag(TagKey.create(Registries.ITEM, rl)).ifPresent(set -> {
-                for (var h : set) {
-                    if (out.size() >= 64) break;
-                    out.add(new ItemStack(h.value()));
-                }
-            });
-            if (out.isEmpty()) {
-                BuiltInRegistries.BLOCK.getTag(TagKey.create(Registries.BLOCK, rl)).ifPresent(set -> {
-                    for (var h : set) {
-                        if (out.size() >= 64) break;
-                        Item it = h.value().asItem();
-                        if (it != Items.AIR) out.add(new ItemStack(it));
-                    }
-                });
-            }
-            return out;
-        }
-        if (clean.contains("*")) {
-            for (ResourceLocation id : BuiltInRegistries.ITEM.keySet()) {
-                if (out.size() >= 64) break;
-                if (RpEssentialsPatternUtils.matchesPattern(id.toString(), clean)) {
-                    Item it = BuiltInRegistries.ITEM.get(id);
-                    if (it != Items.AIR) out.add(new ItemStack(it));
-                }
-            }
-            return out;
-        }
-        ResourceLocation rl = ResourceLocation.tryParse(clean);
-        if (rl == null) return out;
-        Item item = BuiltInRegistries.ITEM.getOptional(rl).orElse(Items.AIR);
-        if (item == Items.AIR) item = BuiltInRegistries.BLOCK.getOptional(rl).map(Block::asItem).orElse(Items.AIR);
-        if (item != Items.AIR) out.add(new ItemStack(item));
-        return out;
+        return net.rp.rpessentials.util.ItemIcons.resolve(raw);
     }
 
     private static ItemStack iconFor(String raw) {
@@ -362,6 +324,7 @@ public class ProfessionEditorScreen extends net.rp.rpessentials.client.skin.Canv
 
     /** Professions / Global tab: greyed out with a tooltip while the profession system is turned off. */
     private static Button lockIfDisabled(Button tab) {
+        if (ModuleLock.off("professions")) return ModuleLock.lock(tab, "professions");
         if (!professionsEnabled()) {
             tab.active = false;
             tab.setTooltip(net.minecraft.client.gui.components.Tooltip.create(

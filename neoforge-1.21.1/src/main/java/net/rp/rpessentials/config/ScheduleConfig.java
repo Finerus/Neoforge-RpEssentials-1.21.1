@@ -385,6 +385,11 @@ public class ScheduleConfig {
         BUILDER.pop();
 
         SPEC = BUILDER.build();
+        // Hidden in the Simple display mode (Config Manager) while they have their default value.
+        ConfigAccess.advanced(NOTIFY_REFUSED_JOIN, WARNING_TIMES, MSG_SERVER_CLOSED, MSG_SERVER_OPENED, MSG_WARNING,
+                MSG_CLOSING_IMMINENT, MSG_SERVER_CLOSED_NO_OPENING, FORCE_CLOSED_MESSAGE, SCHEDULE_WHITELIST,
+                MONDAY_EXTRA, TUESDAY_EXTRA, WEDNESDAY_EXTRA, THURSDAY_EXTRA, FRIDAY_EXTRA, SATURDAY_EXTRA, SUNDAY_EXTRA,
+                WELCOME_SOUND, WELCOME_SOUND_VOLUME, WELCOME_SOUND_PITCH, HRP_TOLERATED_MESSAGE, HRP_ALLOWED_MESSAGE, HRP_MESSAGE_MODE);
 
         ConfigAccess.node(net.rp.rpessentials.permission.RpPerm.SCHEDULE_FORCE, FORCE_STATE);
         ConfigAccess.node(net.rp.rpessentials.permission.RpPerm.SCHEDULE_WHITELIST, SCHEDULE_WHITELIST);

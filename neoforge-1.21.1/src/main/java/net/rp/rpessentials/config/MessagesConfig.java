@@ -22,6 +22,7 @@ public class MessagesConfig {
     // =========================================================================
     public static final ModConfigSpec.ConfigValue<String> MESSAGE_SOURCE;
     public static final ModConfigSpec.ConfigValue<String> SERVER_LANGUAGE;
+    public static final ModConfigSpec.BooleanValue FORCE_SERVER_LANGUAGE;
 
     // =========================================================================
     // CATEGORY: SYSTEM
@@ -283,7 +284,7 @@ public class MessagesConfig {
             MANAGE_OP_TOO_HIGH, MANAGE_OP_LOWER_SELF, MANAGE_OP_SET, MANAGE_DEOP_SELF, MANAGE_NOT_OP, MANAGE_DEOP_HIGHER, MANAGE_DEOPPED,
             MANAGE_INV_CLEARED, MANAGE_ENDER_CLEARED, MANAGE_ABSENCE_SET, MANAGE_ABSENCE_REMOVED, MANAGE_NO_ABSENCE,
             MANAGE_NICK_CLEARED, MANAGE_NO_NICK, MANAGE_PREP_ROLE_CLEARED, MANAGE_ROLE_CLEARED, MANAGE_ROLES_UNAVAILABLE,
-            MANAGE_PROF_CLEARED, MANAGE_NO_PROF, MANAGE_RESET_SELF, MANAGE_RESET_HIGHER, MANAGE_RESET_DONE,
+            MANAGE_PROF_CLEARED, MANAGE_NO_PROF, MANAGE_MODULE_OFF, MANAGE_RESET_SELF, MANAGE_RESET_HIGHER, MANAGE_RESET_DONE,
             MANAGE_TP_ONLY_PLAYER, MANAGE_TP_SELF, MANAGE_TP_DONE, MANAGE_BRING_ONLY_PLAYER, MANAGE_BRING_SELF, MANAGE_BRING_DONE,
             MANAGE_PLATFORM_UNKNOWN, MANAGE_PLATFORM_SENT, MANAGE_AFK_MISSING, MANAGE_AFK_SENT,
             MANAGE_VANISH_OFF, MANAGE_VANISH_ABOVE_OWN, MANAGE_HIDDEN_ABOVE, MANAGE_VANISHED, MANAGE_NOT_VANISHED, MANAGE_VISIBLE,
@@ -337,6 +338,7 @@ public class MessagesConfig {
     public static final ModConfigSpec.ConfigValue<String> STAFF_INSPECT_WARN_ENTRY;
     public static final ModConfigSpec.ConfigValue<String> STAFF_INSPECT_MUTE;
     public static final ModConfigSpec.ConfigValue<String> STAFF_INSPECT_MUTE_ACTIVE;
+    public static final ModConfigSpec.ConfigValue<String> STAFF_INSPECT_SESSION_BAN;
     public static final ModConfigSpec.ConfigValue<String> STAFF_INSPECT_NONE_GREY;
     public static final ModConfigSpec.ConfigValue<String> STAFF_INSPECT_NONE_GREEN;
     public static final ModConfigSpec.ConfigValue<String> STAFF_INSPECT_LAST_SEEN;
@@ -619,6 +621,9 @@ public class MessagesConfig {
     public static final ModConfigSpec.ConfigValue<String> MANAGE_DURATION_EXPECTED;
     public static final ModConfigSpec.ConfigValue<String> MANAGE_SUG_L_TEMPBAN;
     public static final ModConfigSpec.ConfigValue<String> MANAGE_SUG_H_TEMPBAN;
+    public static final ModConfigSpec.ConfigValue<String> MANAGE_SESSION_BANNED;
+    public static final ModConfigSpec.ConfigValue<String> MANAGE_SESSION_ALREADY;
+    public static final ModConfigSpec.ConfigValue<String> SESSION_BAN_SCREEN;
 
     // Teleport Warmup
     public static final ModConfigSpec.ConfigValue<String> TP_WARMUP_COUNTDOWN;
@@ -724,6 +729,12 @@ public class MessagesConfig {
         SERVER_LANGUAGE = BUILDER
                 .comment("Language used in MOD mode for the console and as fallback (for example en_us, fr_fr).")
                 .define("serverLanguage", "en_us");
+
+        FORCE_SERVER_LANGUAGE = BUILDER
+                .comment("MOD mode only. true: every player gets the messages in serverLanguage, whatever the language of their game.",
+                        "false: each player gets them in the language of their game (serverLanguage when it has no translation).",
+                        "The screens of the mod always follow the language of each player's game.")
+                .define("forceServerLanguage", false);
 
         BUILDER.pop();
 
@@ -1572,6 +1583,7 @@ public class MessagesConfig {
         MANAGE_ROLES_UNAVAILABLE = BUILDER.comment("Roles config not loaded.").define("rolesUnavailable", "§c[Manage] Roles config unavailable.");
         MANAGE_PROF_CLEARED = BUILDER.comment("Placeholders: {count} {player}").define("professionsCleared", "§a[Manage] {count} profession(s) cleared for {player}.");
         MANAGE_NO_PROF = BUILDER.comment("Placeholder: {player}").define("noProfession", "§c[Manage] {player} has no profession.");
+        MANAGE_MODULE_OFF = BUILDER.comment("Action of a module turned off. Placeholder: {module}").define("moduleOff", "§c[Manage] This action belongs to the module {module}, which is turned off.");
         MANAGE_RESET_SELF = BUILDER.comment("Self reset refused.").define("cannotResetSelf", "§c[Manage] You cannot reset yourself.");
         MANAGE_RESET_HIGHER = BUILDER.comment("Reset of a higher operator refused.").define("resetHigherOperator", "§c[Manage] You cannot reset a higher level operator.");
         MANAGE_RESET_DONE = BUILDER.comment("Placeholders: {player} {count}").define("resetDone", "§a[Manage] Full reset of {player}: {count} step(s) applied or queued.");
@@ -1681,6 +1693,7 @@ public class MessagesConfig {
         STAFF_INSPECT_WARN_ENTRY = BUILDER.comment("One warn. Placeholders: {id} {reason}").define("warnEntry", "§c#{id} §7{reason}");
         STAFF_INSPECT_MUTE = BUILDER.comment("Placeholder: {value}").define("mute", "§eMute     : {value}");
         STAFF_INSPECT_MUTE_ACTIVE = BUILDER.comment("Placeholders: {expiry} {reason}").define("muteActive", "§c{expiry} §7: §f{reason}");
+        STAFF_INSPECT_SESSION_BAN = BUILDER.comment("Shown only when the player is excluded until the next session. Placeholders: {by} {reason}").define("sessionBan", "§eExcluded : §cuntil the next session §8(by {by}) §7: §f{reason}");
         STAFF_INSPECT_NONE_GREY = BUILDER.comment("Empty license list.").define("noneGrey", "§8None");
         STAFF_INSPECT_NONE_GREEN = BUILDER.comment("No warn or no mute.").define("noneGreen", "§aNone");
         STAFF_INSPECT_LAST_SEEN = BUILDER.comment("Placeholder: {date}").define("lastSeen", "§eLast seen: §f{date}");
@@ -2052,6 +2065,10 @@ public class MessagesConfig {
         MANAGE_DURATION_EXPECTED = BUILDER.comment("Invalid tempban duration.").define("durationExpected", "§c[Manage] Duration expected first, for example 3d, 12h, 30m or 1d12h.");
         MANAGE_SUG_L_TEMPBAN = BUILDER.comment("Clickable label.").define("suggestLabelTempban", "§e[Tempban 7d]");
         MANAGE_SUG_H_TEMPBAN = BUILDER.comment("Hover text.").define("suggestHoverTempban", "§7Ban for 7 days (change the duration, type a reason)");
+        MANAGE_SESSION_BANNED = BUILDER.comment("Placeholder: {player}").define("sessionBanned", "§a[Manage] {player} excluded until the next session.");
+        MANAGE_SESSION_ALREADY = BUILDER.comment("Placeholder: {player}").define("sessionBanAlready", "§c[Manage] {player} is already excluded until the next session.");
+        SESSION_BAN_SCREEN = BUILDER.comment("Screen of a player excluded until the next session (kick and login refused). Placeholder: {reason}")
+                .define("sessionBanScreen", "§cYou are excluded until the next session.\n§7Reason: §f{reason}");
         BUILDER.pop();
 
         BUILDER.push("Teleport Warmup");
@@ -2238,6 +2255,10 @@ public class MessagesConfig {
         BUILDER.pop();
 
         SPEC = BUILDER.build();
+        // Every message is hidden in the Simple display mode (Config Manager) while it has its default text.
+        ConfigAccess.advancedFile(SPEC);
+        // Settings, not texts: shown in the Simple display mode too.
+        ConfigAccess.notAdvanced(MESSAGE_SOURCE, SERVER_LANGUAGE, FORCE_SERVER_LANGUAGE);
 
         // Tooltip of the license item, drawn on the client.
         ConfigAccess.client(SPEC, LICENSE_REVOKED_TITLE, LICENSE_REVOKED_BODY, LICENSE_TOOLTIP_OFFICIAL, LICENSE_TOOLTIP_NONTRANSFERABLE);

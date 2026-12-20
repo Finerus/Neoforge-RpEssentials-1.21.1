@@ -100,8 +100,9 @@ public class ClientGuiOpener {
             List<String> professionIds,
             List<String> roles,
             List<String> platforms,
-            java.util.Map<java.util.UUID, Integer> openReports) {
-        PlayerProfileScreen screen = new PlayerProfileScreen(players, professionIds, roles, platforms, openReports);
+            java.util.Map<java.util.UUID, Integer> openReports,
+            java.util.Map<java.util.UUID, String> sessionBans) {
+        PlayerProfileScreen screen = new PlayerProfileScreen(players, professionIds, roles, platforms, openReports, sessionBans);
         // Refresh of an open profile: the view (tab, player, scroll) is kept.
         if (Minecraft.getInstance().screen instanceof PlayerProfileScreen old) screen.keepView(old);
         Minecraft.getInstance().setScreen(screen);
@@ -113,5 +114,22 @@ public class ClientGuiOpener {
      */
     public static void openConfigManagerGui(List<ConfigGuiFilesPacket.FileEntry> files) {
         Minecraft.getInstance().setScreen(new ConfigManagerScreen(files));
+    }
+
+    public static void openSetupWizard(OpenSetupWizardPacket packet) {
+        Minecraft.getInstance().setScreen(new net.rp.rpessentials.client.gui.SetupWizardScreen(packet.existing(), packet.snapshot(), packet.fromConfig(), packet.messages()));
+    }
+
+    public static void openWiki(String page) {
+        Minecraft.getInstance().setScreen(new net.rp.rpessentials.client.gui.WikiScreen(null, page));
+    }
+
+    /** Text of a page sent for the editor: opened over the wiki (back to it when done). */
+    public static void openWikiEditor(WikiSourcePacket p) {
+        var current = Minecraft.getInstance().screen;
+        net.rp.rpessentials.client.gui.WikiScreen wiki = current instanceof net.rp.rpessentials.client.gui.WikiScreen w
+                && !(current instanceof net.rp.rpessentials.client.gui.WikiEditorScreen) ? w : new net.rp.rpessentials.client.gui.WikiScreen(null, p.id());
+        Minecraft.getInstance().setScreen(new net.rp.rpessentials.client.gui.WikiEditorScreen(wiki, p.id(), p.lang(), p.content(),
+                p.fileLangs(), p.exists(), false, p.asked(), p.base(), p.conflict()));
     }
 }

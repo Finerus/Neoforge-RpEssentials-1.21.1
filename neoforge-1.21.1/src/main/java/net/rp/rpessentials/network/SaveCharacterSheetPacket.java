@@ -62,7 +62,7 @@ public record SaveCharacterSheetPacket(UUID targetUuid, String targetName, Map<S
     public static void handleOnServer(SaveCharacterSheetPacket packet, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
             if (!(ctx.player() instanceof ServerPlayer staff)) return;
-            if (!RpPerms.has(staff, RpPerm.SHEET)) return;
+            if (!RpPerms.has(staff, RpPerm.SHEET) || !net.rp.rpessentials.module.RpModule.CHARACTER_SHEETS.on() || !net.rp.rpessentials.config.Cfg.get(net.rp.rpessentials.config.RpConfig.SHEET_ENABLED, true)) return;
             if (!CharacterSheetManager.enabled()) {
                 staff.sendSystemMessage(ColorHelper.parseSection(ServerLang.get(staff, MessagesConfig.SHEET_DISABLED)));
                 return;

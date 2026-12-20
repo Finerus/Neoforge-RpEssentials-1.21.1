@@ -73,7 +73,7 @@ public abstract class MixinPlayerList implements IRpPlayerList {
         if (!isJoin && !isLeave) return;
 
         try {
-            if (ChatConfig.ENABLE_CUSTOM_JOIN_LEAVE == null
+            if (ChatConfig.ENABLE_CUSTOM_JOIN_LEAVE == null || !net.rp.rpessentials.module.RpModule.JOIN_LEAVE.on()
                     || !ChatConfig.ENABLE_CUSTOM_JOIN_LEAVE.get()) return;
         } catch (Exception e) { return; }
 
@@ -91,6 +91,7 @@ public abstract class MixinPlayerList implements IRpPlayerList {
     // =========================================================================
     public void rpe$sendCustomJoinLeaveMessage(
             net.minecraft.server.level.ServerPlayer player, boolean isJoin) {
+        if (!net.rp.rpessentials.module.RpModule.JOIN_LEAVE.on() || !ChatConfig.ENABLE_CUSTOM_JOIN_LEAVE.get()) return;
         try {
             String raw = isJoin ? ChatConfig.JOIN_MESSAGE.get() : ChatConfig.LEAVE_MESSAGE.get();
             if (raw == null || "none".equalsIgnoreCase(raw) || raw.isBlank()) return;

@@ -40,7 +40,7 @@ public record RequestCharacterSheetPacket(UUID targetUuid) implements CustomPack
     public static void handleOnServer(RequestCharacterSheetPacket packet, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
             if (!(ctx.player() instanceof ServerPlayer staff)) return;
-            if (!RpPerms.has(staff, RpPerm.SHEET)) return;
+            if (!RpPerms.has(staff, RpPerm.SHEET) || !net.rp.rpessentials.module.RpModule.CHARACTER_SHEETS.on() || !net.rp.rpessentials.config.Cfg.get(net.rp.rpessentials.config.RpConfig.SHEET_ENABLED, true)) return;
             PacketDistributor.sendToPlayer(staff, CharacterSheetPacket.of(packet.targetUuid()));
         });
     }

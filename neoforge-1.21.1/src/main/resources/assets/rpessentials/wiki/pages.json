@@ -1,0 +1,237 @@
+[
+  {
+    "id": "start",
+    "section": "players"
+  },
+  {
+    "id": "identity",
+    "section": "players",
+    "modules": [
+      "nicknames",
+      "selfNick",
+      "nameBlur"
+    ]
+  },
+  {
+    "id": "chat",
+    "section": "players",
+    "modules": [
+      "chatFormat",
+      "proximityChat",
+      "colors",
+      "joinLeave"
+    ]
+  },
+  {
+    "id": "rp-actions",
+    "section": "players",
+    "modules": [
+      "rpActions"
+    ]
+  },
+  {
+    "id": "dice",
+    "section": "players",
+    "modules": [
+      "dice"
+    ]
+  },
+  {
+    "id": "afk-spawn",
+    "section": "players",
+    "modules": [
+      "afk",
+      "spawn"
+    ]
+  },
+  {
+    "id": "schedule",
+    "section": "players",
+    "modules": [
+      "schedule",
+      "deathHours",
+      "hrpHours",
+      "welcome"
+    ]
+  },
+  {
+    "id": "professions",
+    "section": "players",
+    "modules": [
+      "professions"
+    ]
+  },
+  {
+    "id": "reports-warns",
+    "section": "players",
+    "modules": [
+      "reports",
+      "warns"
+    ]
+  },
+  {
+    "id": "staff-start",
+    "section": "staff",
+    "perms": [
+      "config.gui",
+      "roles.set",
+      "moderation.profile"
+    ]
+  },
+  {
+    "id": "modules",
+    "section": "staff",
+    "perms": [
+      "config.modules"
+    ]
+  },
+  {
+    "id": "config",
+    "section": "staff",
+    "perms": [
+      "config.gui",
+      "config.manage"
+    ]
+  },
+  {
+    "id": "roles",
+    "section": "staff",
+    "perms": [
+      "roles.set",
+      "roles.manage"
+    ]
+  },
+  {
+    "id": "moderation",
+    "section": "staff",
+    "perms": [
+      "moderation.warn",
+      "moderation.mute",
+      "moderation.note",
+      "moderation.profile",
+      "moderation.history",
+      "moderation.inspect"
+    ],
+    "modules": [
+      "warns",
+      "mutes",
+      "notes",
+      "history"
+    ]
+  },
+  {
+    "id": "reports",
+    "section": "staff",
+    "perms": [
+      "moderation.reports"
+    ],
+    "modules": [
+      "reports"
+    ]
+  },
+  {
+    "id": "vanish",
+    "section": "staff",
+    "perms": [
+      "moderation.vanish"
+    ],
+    "modules": [
+      "vanish"
+    ]
+  },
+  {
+    "id": "staff-tools",
+    "section": "staff",
+    "perms": [
+      "staff.gamemode",
+      "staff.tp",
+      "staff.effect",
+      "staff.platform",
+      "staff.setplatform",
+      "staff.broadcast",
+      "moderation.absence",
+      "moderation.lastconnection"
+    ]
+  },
+  {
+    "id": "schedule-staff",
+    "section": "staff",
+    "perms": [
+      "schedule.force",
+      "schedule.whitelist",
+      "config.gui"
+    ],
+    "modules": [
+      "schedule",
+      "deathHours",
+      "hrpHours",
+      "welcome"
+    ]
+  },
+  {
+    "id": "world",
+    "section": "staff",
+    "perms": [
+      "world.zone",
+      "deathrp.manage",
+      "config.gui"
+    ],
+    "modules": [
+      "worldBorder",
+      "namedZones",
+      "deathRp"
+    ]
+  },
+  {
+    "id": "professions-staff",
+    "section": "staff",
+    "perms": [
+      "professions.edit",
+      "license.give",
+      "license.list"
+    ],
+    "modules": [
+      "professions"
+    ]
+  },
+  {
+    "id": "name-blur",
+    "section": "staff",
+    "perms": [
+      "config.blurtab",
+      "config.gui"
+    ],
+    "modules": [
+      "nameBlur"
+    ]
+  },
+  {
+    "id": "server",
+    "section": "staff",
+    "perms": [
+      "config.manage",
+      "admin.discord"
+    ],
+    "modules": [
+      "backups",
+      "discord",
+      "autoUnwhitelist"
+    ]
+  },
+  {
+    "id": "translations",
+    "section": "staff",
+    "perms": [
+      "config.gui",
+      "config.manage"
+    ]
+  },
+  {
+    "id": "wiki-pages",
+    "section": "staff",
+    "perms": [
+      "config.manage",
+      "config.modules"
+    ]
+  }
+]

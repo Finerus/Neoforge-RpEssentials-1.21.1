@@ -239,6 +239,7 @@ public final class DiscordWebhook {
      * on the Discord thread.
      */
     private static void send(String title, String description, int color, String footer, Consumer<Result> done) {
+        if (!net.rp.rpessentials.module.RpModule.DISCORD.on()) return;
         Target to = target();
         if (to == null) return;
         if (to.problem() != null) {

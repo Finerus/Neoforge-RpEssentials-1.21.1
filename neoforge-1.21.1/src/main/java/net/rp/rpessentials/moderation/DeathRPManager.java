@@ -221,6 +221,7 @@ public class DeathRPManager {
 
     // ── Public API ──────────────────────────────────────────────────────────────
     public static boolean isDeathRPEnabled(UUID uuid) {
+        if (!net.rp.rpessentials.module.RpModule.DEATH_RP.on()) return false;
         Boolean override = overrides.get(uuid);
         if (override != null) return override;
         if (Cfg.ready(ScheduleConfig.SPEC)) {

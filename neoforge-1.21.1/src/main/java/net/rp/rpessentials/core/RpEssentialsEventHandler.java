@@ -62,6 +62,7 @@ public class RpEssentialsEventHandler {
         AbsenceManager.onLogin(player.getUUID());
         PlaytimeManager.onLogin(player.getUUID());
         ProfessionSyncHelper.syncToPlayer(player);
+        net.rp.rpessentials.wiki.WikiServer.sync(player);
         net.rp.rpessentials.gameplay.ModNotices.onLogin(player);
 
         if (VanishManager.isVanished(player.getUUID()) && VanishManager.reminderEnabled()) {
@@ -172,7 +173,7 @@ public class RpEssentialsEventHandler {
                         500, java.util.concurrent.TimeUnit.MILLISECONDS));
 
         if (Cfg.ready(ScheduleConfig.SPEC)) {
-            if (ScheduleConfig.ENABLE_WELCOME != null && ScheduleConfig.ENABLE_WELCOME.get()) {
+            if (net.rp.rpessentials.module.RpModule.WELCOME.on() && ScheduleConfig.ENABLE_WELCOME != null && ScheduleConfig.ENABLE_WELCOME.get()) {
                 String playerName = player.getName().getString();
                 String nickname   = NicknameManager.getDisplayName(player);
                 for (String line : ScheduleConfig.WELCOME_LINES.get()) {
@@ -182,6 +183,9 @@ public class RpEssentialsEventHandler {
                 }
             }
         }
+
+        // After the welcome message: invite to the first setup of the modules (staff with config.modules).
+        net.rp.rpessentials.module.ModuleSetup.onLogin(player);
 
         if (Cfg.ready(ChatConfig.SPEC)) {
             if (ChatConfig.ENABLE_PM_SPY.get()) {
@@ -197,7 +201,7 @@ public class RpEssentialsEventHandler {
 
         if (Cfg.ready(ModerationConfig.SPEC)) { if (ModerationConfig.WARN_AUTO_PURGE_EXPIRED.get()) WarnManager.purgeExpiredWarns(player.getUUID()); }
 
-        if (Cfg.ready(ModerationConfig.SPEC)) {
+        if (net.rp.rpessentials.module.RpModule.WARNS.on() && Cfg.ready(ModerationConfig.SPEC)) {
             if (ModerationConfig.WARN_NOTIFY_ON_JOIN.get()) {
                 int count = WarnManager.getActiveWarns(player.getUUID()).size();
                 if (count > 0) player.sendSystemMessage(ColorHelper.parseColors(
@@ -246,6 +250,7 @@ public class RpEssentialsEventHandler {
         TabBlur.onLogout(id);
         RpEssentials.invalidateMeta(id);
         net.rp.rpessentials.network.PacketGuard.onLogout(id);
+        net.rp.rpessentials.network.WikiEditPacket.onLogout(id);
 
         if (refusedJoins.remove(id)) return;
 
@@ -285,6 +290,8 @@ public class RpEssentialsEventHandler {
         PendingActionManager.reload();
         VanishManager.reload();
         net.rp.rpessentials.moderation.HistoryManager.reload();
+        net.rp.rpessentials.wiki.WikiServer.load();
+        net.rp.rpessentials.moderation.SessionBanManager.reload();
 
         if (Cfg.ready(RpConfig.SPEC)) {
             String dimId = net.rp.rpessentials.config.RpConfig.AFK_DIMENSION.get();

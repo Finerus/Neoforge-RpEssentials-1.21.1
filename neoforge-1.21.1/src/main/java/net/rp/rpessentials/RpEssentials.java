@@ -112,6 +112,7 @@ public class RpEssentials {
         modContainer.registerConfig(ModConfig.Type.SERVER, ProfessionConfig.SPEC,   "rpessentials/rpessentials-professions.toml");
         modContainer.registerConfig(ModConfig.Type.SERVER, MessagesConfig.SPEC,     "rpessentials/rpessentials-messages.toml");
         modContainer.registerConfig(ModConfig.Type.SERVER, RpConfig.SPEC,           "rpessentials/rpessentials-rp.toml");
+        modContainer.registerConfig(ModConfig.Type.SERVER, net.rp.rpessentials.config.ModulesConfig.SPEC, "rpessentials/rpessentials-modules.toml");
         modContainer.registerConfig(ModConfig.Type.CLIENT, net.rp.rpessentials.config.ClientConfig.SPEC, "rpessentials/rpessentials-client.toml");
 
         //#if forge
@@ -229,6 +230,8 @@ public class RpEssentials {
     public void onServerTick(ServerTickEvent.Post event) {
     //#endif
         ticks.tick(event.getServer());
+        net.rp.rpessentials.wiki.WikiServer.tick(event.getServer());
+        net.rp.rpessentials.moderation.SessionBanManager.tick(event.getServer());
     }
 
     // =========================================================================
@@ -237,6 +240,7 @@ public class RpEssentials {
     @SubscribeEvent
     public void onServerStopping(net.neoforged.neoforge.event.server.ServerStoppingEvent event) {
         RpEssentialsEventHandler.flushOnlinePlayers(event.getServer());
+        net.rp.rpessentials.moderation.SessionBanManager.onStop();
     }
 
     @SubscribeEvent
@@ -256,6 +260,7 @@ public class RpEssentials {
                 net.rp.rpessentials.moderation.WarnManager.purgeExpiredWarns();
         }
         NameCache.clear();
+        net.rp.rpessentials.wiki.WikiServer.clear();
         RpEssentialsIO.shutdown();
         net.rp.rpessentials.compat.DiscordWebhook.shutdown();
         LuckPermsSync.stop();

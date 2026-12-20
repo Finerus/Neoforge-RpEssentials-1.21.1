@@ -133,7 +133,7 @@ public class RpConfig {
         BUILDER.push("Spawn");
         ENABLE_SPAWN_COMMAND = BUILDER
                 .comment("Enable /rp spawn for every player.")
-                .define("enableSpawnCommand", false);
+                .define("enableSpawnCommand", true);
         SPAWN_USE_WORLD_SPAWN = BUILDER
                 .comment("If true, /rp spawn teleports to the world spawn of the overworld.",
                         "If false, it uses the dimension and coordinates below.")
@@ -318,6 +318,14 @@ public class RpConfig {
         BUILDER.pop();
 
         SPEC = BUILDER.build();
+        // Hidden in the Simple display mode (Config Manager) while they have their default value.
+        ConfigAccess.advanced(SHEET_NAME, SHEET_AGE, SHEET_RACE, SHEET_LANGUAGES, SHEET_APPEARANCE, SHEET_DESCRIPTION, SHEET_LORE,
+                SHEET_MAX_TEXT_LENGTH, AFK_YAW, AFK_PITCH, AFK_COOLDOWN_SECONDS, AFK_COMBAT_BLOCK_SECONDS, AFK_COMMANDS,
+                SPAWN_WARMUP_SECONDS, AFK_WARMUP_SECONDS, TELEPORT_CANCEL_ON_MOVE, TELEPORT_CANCEL_ON_DAMAGE, SPAWN_YAW, SPAWN_PITCH,
+                SPAWN_COOLDOWN_SECONDS, SPAWN_COMBAT_BLOCK_SECONDS, SPAWN_COMMANDS, ANNONCE_SOUND, ACTION_COOLDOWN_SECONDS,
+                COMMERCE_COOLDOWN_SECONDS, INCOGNITO_COOLDOWN_SECONDS, DICE_COOLDOWN_SECONDS, DICE_ALLOW_EXPRESSIONS,
+                DICE_ALLOW_SECRET, DICE_MAX_COUNT, DICE_MAX_SIDES, SELF_NICK_COOLDOWN_SECONDS, SELF_NICK_ALLOW_COLORS,
+                SELF_NICK_MAX_LENGTH, NICK_BLACKLIST, IMMERSIVE_PRESETS);
 
         // Dice key and dice screen.
         ConfigAccess.client(SPEC, ENABLE_DICE_SYSTEM, DICE_TYPES);

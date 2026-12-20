@@ -59,7 +59,7 @@ public final class CharacterSheetManager {
     // FIELDS
     // =========================================================================
     public static boolean enabled() {
-        return Cfg.get(RpConfig.SHEET_ENABLED, true);
+        return net.rp.rpessentials.module.RpModule.CHARACTER_SHEETS.on() && Cfg.get(RpConfig.SHEET_ENABLED, true);
     }
 
     /** Fields shown in the sheet, in order: built-in ones that are on, config fields, then API fields. */

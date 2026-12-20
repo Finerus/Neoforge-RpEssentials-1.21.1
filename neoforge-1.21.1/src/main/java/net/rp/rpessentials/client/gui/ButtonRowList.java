@@ -140,6 +140,21 @@ public class ButtonRowList extends ContainerObjectSelectionList<ButtonRowList.Ro
         /** Built as content of the open tab: its block texture is in the tab folder (see GuiSkin). */
         private final boolean tabContent = GuiSkin.inTab();
         private int blockColor, blockIndex, blockSize = 1;
+        /** Row whose widgets reach into this one (taller than a row): clicks here go to it. */
+        private Row owner;
+        private int ownerDistance;
+
+        /** Rows under {@code owner}, for widgets taller than one row: clicks on them are sent to {@code owner}. */
+        public static List<Row> under(Row owner, int count) {
+            List<Row> out = new ArrayList<>();
+            for (int i = 1; i <= count; i++) {
+                Row r = new Row();
+                r.owner = owner;
+                r.ownerDistance = i;
+                out.add(r);
+            }
+            return out;
+        }
 
         /** Adds a widget at {@code offsetX} pixels from the left of the row. */
         public Row add(AbstractWidget w, int offsetX) {
@@ -225,6 +240,17 @@ public class ButtonRowList extends ContainerObjectSelectionList<ButtonRowList.Ro
                 }
             }
             GuiSkin.setTab(oldTab);
+            //#if forge
+            //? int listTop = list.getTop();
+            //#else
+            int listTop = list.getY();
+            //#endif
+            // The row above is out of the list: this one draws what reaches into it.
+            if (owner != null && top < listTop) owner.drawContent(g, top - ownerDistance * rowH, left, mouseX, mouseY, partialTick);
+            drawContent(g, top, left, mouseX, mouseY, partialTick);
+        }
+
+        private void drawContent(GuiGraphics g, int top, int left, int mouseX, int mouseY, float partialTick) {
             for (int i = 0; i < items.size(); i++) {
                 net.minecraft.world.item.ItemStack stack = items.get(i).get();
                 if (stack != null && !stack.isEmpty()) {
@@ -240,6 +266,12 @@ public class ButtonRowList extends ContainerObjectSelectionList<ButtonRowList.Ro
                 w.setPosition(left + offsets.get(i)[0], top + offsets.get(i)[1]);
                 w.render(g, mouseX, mouseY, partialTick);
             }
+        }
+
+        @Override
+        public boolean mouseClicked(double mouseX, double mouseY, int button) {
+            if (super.mouseClicked(mouseX, mouseY, button)) return true;
+            return owner != null && owner.mouseClicked(mouseX, mouseY, button);
         }
 
         @Override

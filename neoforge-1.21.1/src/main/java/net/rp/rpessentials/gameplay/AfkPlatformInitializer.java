@@ -37,6 +37,10 @@ public class AfkPlatformInitializer {
         private final java.util.Set<java.util.UUID> noticeSeen = new java.util.HashSet<>();
         /** OPs who were already told how to get a role (once per player, see ModNotices). */
         private final java.util.Set<java.util.UUID> roleHintSeen = new java.util.HashSet<>();
+        /** Switches of the modules before the last preset, to undo it ("" = nothing to undo). See Modules. */
+        private String moduleUndo = "";
+        /** First setup of the modules: "" not decided yet, "new" / "existing" waiting, "done", "dismissed". See ModuleSetup. */
+        private String setupState = "";
 
         public ModState() {}
 
@@ -51,6 +55,8 @@ public class AfkPlatformInitializer {
             state.lastModVersion = tag.getString("lastModVersion");
             state.noticeFrom = tag.getString("noticeFrom");
             state.noticeTo = tag.getString("noticeTo");
+            state.moduleUndo = tag.getString("moduleUndo");
+            state.setupState = tag.getString("setupState");
             for (net.minecraft.nbt.Tag t : tag.getList("noticeSeen", net.minecraft.nbt.Tag.TAG_STRING)) {
                 try { state.noticeSeen.add(java.util.UUID.fromString(t.getAsString())); } catch (IllegalArgumentException ignored) {}
             }
@@ -71,6 +77,8 @@ public class AfkPlatformInitializer {
             tag.putString("lastModVersion", lastModVersion);
             tag.putString("noticeFrom", noticeFrom);
             tag.putString("noticeTo", noticeTo);
+            tag.putString("moduleUndo", moduleUndo);
+            tag.putString("setupState", setupState);
             net.minecraft.nbt.ListTag seen = new net.minecraft.nbt.ListTag();
             for (java.util.UUID u : noticeSeen) seen.add(net.minecraft.nbt.StringTag.valueOf(u.toString()));
             tag.put("noticeSeen", seen);
@@ -109,6 +117,20 @@ public class AfkPlatformInitializer {
 
         public boolean roleHintSeenBy(java.util.UUID uuid) { return roleHintSeen.contains(uuid); }
 
+        public String moduleUndo() { return moduleUndo; }
+
+        public void setModuleUndo(String value) {
+            moduleUndo = value == null ? "" : value;
+            setDirty();
+        }
+
+        public String setupState() { return setupState; }
+
+        public void setSetupState(String value) {
+            setupState = value == null ? "" : value;
+            setDirty();
+        }
+
         public void markRoleHintSeen(java.util.UUID uuid) {
             if (roleHintSeen.add(uuid)) setDirty();
         }
@@ -133,7 +155,9 @@ public class AfkPlatformInitializer {
         //#endif
     }
 
+    /** Places the platform of /rp afk once per place (AFK module on; called again when the modules change). */
     public static void tryPlace(MinecraftServer server) {
+        if (!net.rp.rpessentials.module.RpModule.AFK.on()) return;
         ModState state = state(server);
 
         String dimId;

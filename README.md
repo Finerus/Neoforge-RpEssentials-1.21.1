@@ -2,7 +2,7 @@
 
 **Rp Essentials** is a comprehensive both client & server side utility mod built for immersive Roleplay servers running Minecraft 1.21.1 on NeoForge or Minecraft 1.20.1 on Forge and NeoForge. It covers identity obfuscation, professions and licenses, moderation, chat formatting, server scheduling, Death RP, world border and zones, and more, all configurable in real time without restarts.
 
-> Current version: **6.2.0**. Full changelog on [Modrinth](https://modrinth.com/mod/rp-essentials/changelog).
+> Current version: **6.3.0**. Full changelog on [Modrinth](https://modrinth.com/mod/rp-essentials/changelog).
 
 Full documentation, configuration reference and setup guides now live on the **[GitHub Wiki](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki)**.
 
@@ -21,6 +21,8 @@ Full documentation, configuration reference and setup guides now live on the **[
 | Distance warnings (square or circle) and named zones                                   | [World Border & Zones](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/08.-World-Border-&-Zones)               |
 | Silent commands, platforms, roles & permissions, dice, auto unwhitelist                | [Staff Tools](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/09.-Staff-Tools)                                 |
 | In game Config Manager GUI (search, value checks)                                      | [Config Manager GUI](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/10.-Config-Manager-GUI)                   |
+| Modules (turn any part of the mod off), presets, first setup wizard                    | In game: `/rpessentials setup`                                                                                              |
+| In game wiki, written and edited by the staff                                          | In game: `/rp wiki`                                                                                                         |
 | Full command list                                                                      | [Commands](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/11.-Commands)                                       |
 | Config files and data storage                                                          | [Configuration Files](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki/12.-Configuration-Files)                 |
 
@@ -85,7 +87,7 @@ See the [Installation](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/w
 |:-----------|:----------------------|
 | Mod ID     | `rpessentials`        |
 | Group ID   | `net.rp.rpessentials` |
-| Version    | 6.2.0                 |
+| Version    | 6.3.0                 |
 | MC Version | 1.21.1 / 1.20.1       |
 | NeoForge   | 21.1.219+ (MC 1.21.1) |
 | Forge      | 47.1+ (MC 1.20.1)     |

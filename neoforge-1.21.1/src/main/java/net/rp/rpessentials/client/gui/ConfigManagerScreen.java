@@ -120,6 +120,31 @@ public class ConfigManagerScreen extends net.rp.rpessentials.client.skin.CanvasS
     /** Entries of the selected file: Minecraft list widget, kept between rebuilds (scroll position). */
     private ButtonRowList entriesList;
 
+    /** State of the modules, sent by the server with every file (display mode, preset, undo). */
+    private ConfigFileEntriesPacket.ModuleState moduleState = new ConfigFileEntriesPacket.ModuleState(false, "", 0, List.of());
+    /** Simple display mode: the advanced options are shown anyway after a click (until the screen is closed). */
+    private boolean showAdvanced = false;
+    /** Preset key or "undo" clicked once on the Modules page: the next click applies it. */
+    private String armedAction = null;
+    /** Apply clicked once while modules are turned off: the next click applies. */
+    private boolean confirmModulesOff = false;
+    private static final String MODULES_FILE = "modules";
+
+    /** Option to show when the Config Manager opens next (link of the wiki): file and path. */
+    private static String nextFocusFile, nextFocusPath;
+    /** Option highlighted (and scrolled to) for a few seconds after it opened. */
+    private String focusPath;
+    private long focusUntil = 0L;
+    private boolean focusScrolled = false, focusExpired = false;
+    private int focusIndex = -1;
+    private static final long FOCUS_MS = 4000L;
+
+    /** The next Config Manager opens on this option (file id, path "Section.option"), highlighted. */
+    public static void focusOnOpen(String fileId, String path) {
+        nextFocusFile = fileId;
+        nextFocusPath = path;
+    }
+
     // =========================================================================
     // CONSTRUCTOR
     // =========================================================================
@@ -127,10 +152,16 @@ public class ConfigManagerScreen extends net.rp.rpessentials.client.skin.CanvasS
     public ConfigManagerScreen(List<ConfigGuiFilesPacket.FileEntry> files) {
         super(Component.translatable("rpessentials.gui.config.title"));
         this.files = files;
-        // Auto-select first file
-        if (!files.isEmpty()) {
+        // A link of the wiki: that file and that option; otherwise the first file.
+        String focusFile = nextFocusFile;
+        if (focusFile != null && files.stream().anyMatch(f -> f.id().equals(focusFile))) {
+            focusPath = nextFocusPath;
+            requestFile(focusFile);
+        } else if (!files.isEmpty()) {
             requestFile(files.get(0).id());
         }
+        nextFocusFile = null;
+        nextFocusPath = null;
     }
 
     // =========================================================================
@@ -139,6 +170,8 @@ public class ConfigManagerScreen extends net.rp.rpessentials.client.skin.CanvasS
 
     public void onFileDataReceived(ConfigFileEntriesPacket packet) {
         fileCache.put(packet.fileId(), packet.entries());
+        moduleState = packet.modules();
+        if (MODULES_FILE.equals(packet.fileId())) armedAction = null;
         if (selectedFileId != null && !packet.fileId().equals(selectedFileId)) {
             // Another file, fetched for the search: only the match counts change.
             rebuildKeepingSearchFocus();
@@ -256,27 +289,77 @@ public class ConfigManagerScreen extends net.rp.rpessentials.client.skin.CanvasS
         int rw = entriesList.rowWidth();
 
         List<ButtonRowList.Row> rows = new ArrayList<>();
+        if (MODULES_FILE.equals(selectedFileId)) {
+            focusIndex = -1;
+            buildModulesRows(rows, rw);
+            entriesList.setRows(rows);
+            scrollToFocus();
+            addRenderableWidget(entriesList);
+            return;
+        }
         List<ConfigFileEntriesPacket.EntryTransfer> shown = filtered(currentEntries);
-        if (shown.isEmpty()) {
+        int hidden = searching() ? 0 : hiddenCount(currentEntries);
+        if (shown.isEmpty() && hidden == 0) {
             rows.add(new ButtonRowList.Row().text("§8" + I18n.get("rpessentials.gui.config.search_none"), 4, 7));
         }
+        focusIndex = -1;
         for (ConfigFileEntriesPacket.EntryTransfer entry : shown) {
+            if (entry.fullPath().equals(focusPath)) focusIndex = rows.size();
+            rows.add(entry.isSection() ? sectionRow(formatSectionName(entry.key()))
+                    : optionRow(entry, rw, formatKeyName(entry.key()), entry.comment()));
+        }
+        // Simple display mode: how many advanced options are hidden, and the button that shows them.
+        if (!searching() && moduleState.simple() && (hidden > 0 || showAdvanced)) {
+            String text = showAdvanced ? I18n.get("rpessentials.gui.config.advanced_shown")
+                    : I18n.get("rpessentials.gui.config.advanced_hidden", hidden);
+            String btn = I18n.get(showAdvanced ? "rpessentials.gui.config.advanced_hide" : "rpessentials.gui.config.advanced_show");
+            int bw = Math.min(this.font.width(btn) + 12, rw / 2);
+            rows.add(new ButtonRowList.Row()
+                    .text("§8" + UiLayout.fit(this.font, text, rw - bw - 14), 6, 7)
+                    .add(Button.builder(Component.literal(btn), b -> { showAdvanced = !showAdvanced; rebuild(); })
+                            .tooltip(Tooltip.create(Component.translatable("rpessentials.gui.config.advanced_tooltip")))
+                            .size(bw, 16).build(SkinnedButton.named("advanced")), rw - bw - 2, 2));
+        }
+        entriesList.setRows(rows);
+        scrollToFocus();
+        addRenderableWidget(entriesList);
+    }
+
+    /** Once, when the option of a wiki link is in the list: scrolled to, highlighted for a few seconds. */
+    private void scrollToFocus() {
+        if (focusPath == null || focusScrolled || focusIndex < 0) return;
+        focusScrolled = true;
+        focusUntil = net.minecraft.Util.getMillis() + FOCUS_MS;
+        entriesList.setScrollAmount(Math.max(0, focusIndex * ENTRY_H - entriesList.getHeight() / 3));
+    }
+
+    private boolean focused(ConfigFileEntriesPacket.EntryTransfer e) {
+        return !focusExpired && e.fullPath().equals(focusPath);
+    }
+
+    private ButtonRowList.Row sectionRow(String title) {
+        return new ButtonRowList.Row().block("section_header", 0xBB1A1A1A, 0, 1)
+                .text(Component.literal(title).withStyle(s -> s.withBold(true).withColor(sectionColor())).getVisualOrderText(), 4, 7);
+    }
+
+    /** One option: reset button, name (comment on hover), range, advanced note, value widget. */
+    private ButtonRowList.Row optionRow(ConfigFileEntriesPacket.EntryTransfer entry, int rw, String name, String comment) {
+        {
             ButtonRowList.Row row = new ButtonRowList.Row();
-            if (entry.isSection()) {
-                row.block("section_header", 0xBB1A1A1A, 0, 1)
-                        .text(Component.literal(formatSectionName(entry.key()))
-                                .withStyle(s -> s.withBold(true).withColor(sectionColor())).getVisualOrderText(), 4, 7);
-                rows.add(row);
-                continue;
-            }
             boolean isPending = pendingChanges.containsKey(entry.fullPath());
             // A value the option does not accept (typo in the file, or typed here): the row turns red.
             String problem = problemOf(entry, editBoxValues.getOrDefault(entry.fullPath(), entry.currentValue()));
-            row.block(GuiSkin.LIST_ROW, problem != null ? 0x55FF3333 : isPending ? 0x33FFAA00 : 0x22FFFFFF, 0, 1);
+            // Simple display mode: an advanced option (shown because it was changed, or with "Show them") has a purple row,
+            // like the red row of a wrong value; drawn mode: sprite list_row_advanced when it exists.
+            boolean advanced = moduleState.simple() && entry.advanced();
+            boolean edited = advanced && edited(entry);
+            int background = problem != null ? 0x55FF3333 : focused(entry) ? 0x6633CCFF : isPending ? 0x33FFAA00
+                    : advanced ? (edited ? 0x559944FF : 0x339944FF) : 0x22FFFFFF;
+            row.block(GuiSkin.LIST_ROW, advanced && problem == null && !isPending ? "advanced" : null, background, 0, 1);
 
             // Key label and ℹ icon; hovering either shows the comment of the option
             // (and what is expected when the value is wrong).
-            String keyLabel = (problem != null ? "⚠ " : "") + formatKeyName(entry.key());
+            String keyLabel = (problem != null ? "⚠ " : "") + name;
             int labelColor = problem != null ? 0xFF6666 : isPending ? 0xFFDD44 : 0xCCCCCC;
             net.minecraft.client.gui.components.StringWidget label = new net.minecraft.client.gui.components.StringWidget(
                     this.font.width(keyLabel), 9, Component.literal(keyLabel).withStyle(s -> s.withColor(labelColor)), this.font);
@@ -284,35 +367,235 @@ public class ConfigManagerScreen extends net.rp.rpessentials.client.skin.CanvasS
             if (problem != null) {
                 net.minecraft.network.chat.MutableComponent text = Component.translatable(
                         "rpessentials.gui.config.invalid_tooltip", problem).withStyle(net.minecraft.ChatFormatting.RED);
-                if (!entry.comment().isBlank()) {
-                    text.append(Component.literal("\n\n" + entry.comment()).withStyle(net.minecraft.ChatFormatting.WHITE));
+                if (!comment.isBlank()) {
+                    text.append(Component.literal("\n\n" + comment).withStyle(net.minecraft.ChatFormatting.WHITE));
                 }
                 tip = Tooltip.create(text);
-            } else if (!entry.comment().isBlank()) {
-                tip = Tooltip.create(Component.literal(entry.comment()));
+            } else if (!comment.isBlank()) {
+                tip = Tooltip.create(Component.literal(comment));
             }
             label.setTooltip(tip);
             row.add(label, 18, 6);
-            int infoX = 18 + this.font.width(keyLabel) + 4;
-            if (!entry.comment().isBlank()) {
+            int infoX = 18 + this.font.width(keyLabel) + 5;
+            // The star of an advanced option, right after its name (the purple row says the rest).
+            if (advanced) {
+                String star = edited ? "§d◆" : "§5◆";
+                net.minecraft.client.gui.components.StringWidget note = new net.minecraft.client.gui.components.StringWidget(
+                        this.font.width(star), 9, Component.literal(star), this.font);
+                note.setTooltip(Tooltip.create(Component.translatable(edited
+                        ? "rpessentials.gui.config.advanced_edited_tooltip" : "rpessentials.gui.config.advanced_tag_tooltip")));
+                row.add(note, infoX, 6);
+                infoX += this.font.width(star) + 6;
+            }
+            if (!comment.isBlank()) {
                 net.minecraft.client.gui.components.StringWidget info = new net.minecraft.client.gui.components.StringWidget(
                         this.font.width("ℹ"), 9, Component.literal("ℹ").withStyle(net.minecraft.ChatFormatting.DARK_GRAY), this.font);
                 info.setTooltip(tip);
                 row.add(info, infoX, 6);
-                infoX += 10;
+                infoX += this.font.width("ℹ") + 6;
             }
             if (entry.hasRange()) {
-                row.text("§8[" + formatNum(entry.rangeMin()) + " – " + formatNum(entry.rangeMax()) + "]", infoX, 6);
+                String range = "§8[" + formatNum(entry.rangeMin()) + " – " + formatNum(entry.rangeMax()) + "]";
+                row.text(range, infoX, 6);
+                infoX += this.font.width(range) + 4;
             }
 
             // Value widget(s), built at row coordinates (0, 0) then placed in the row.
             List<net.minecraft.client.gui.components.AbstractWidget> widgets = new ArrayList<>();
             buildEntryWidget(entry, 0, rw, 0, widgets);
-            for (net.minecraft.client.gui.components.AbstractWidget w : widgets) row.add(w, w.getX(), w.getY());
-            rows.add(row);
+            int widgetsX = rw;
+            for (net.minecraft.client.gui.components.AbstractWidget w : widgets) {
+                row.add(w, w.getX(), w.getY());
+                if (w.getX() > 18) widgetsX = Math.min(widgetsX, w.getX());
+            }
+            return row;
         }
-        entriesList.setRows(rows);
-        addRenderableWidget(entriesList);
+    }
+
+    // ── Modules page ──────────────────────────────────────────────────────────
+
+    /** Entry of the modules file whose key is {@code key}, null when not received. */
+    private ConfigFileEntriesPacket.EntryTransfer moduleEntry(String key) {
+        if (currentEntries == null) return null;
+        for (ConfigFileEntriesPacket.EntryTransfer e : currentEntries) if (!e.isSection() && e.key().equals(key)) return e;
+        return null;
+    }
+
+    private String value(ConfigFileEntriesPacket.EntryTransfer e) {
+        return editBoxValues.getOrDefault(e.fullPath(), e.currentValue());
+    }
+
+    /**
+     * The Modules page: presets (red, confirmed by a second click), undo, the modules by group (name and description
+     * translated), the display mode. Module switches are applied with the Apply button, like any option.
+     */
+    private void buildModulesRows(List<ButtonRowList.Row> rows, int rw) {
+        String presetName = moduleState.preset().isEmpty() ? I18n.get("rpessentials.modules.preset.custom")
+                : moduleState.preset().startsWith("custom:") ? I18n.get("rpessentials.modules.preset.own", moduleState.preset().substring(7))
+                : I18n.get("rpessentials.modules.preset." + moduleState.preset());
+        String display = I18n.get(moduleState.simple() ? "rpessentials.modules.display.simple" : "rpessentials.modules.display.advanced");
+        rows.add(new ButtonRowList.Row().text(UiLayout.fit(this.font, "§7" + I18n.get("rpessentials.modules.label.preset", "§e" + presetName)
+                + "   §7" + I18n.get("rpessentials.modules.label.display", "§e" + display), rw - 8), 4, 7));
+
+        // Presets and undo: red, a second click applies (backup first, on the server).
+        List<String> actions = new ArrayList<>();
+        for (net.rp.rpessentials.module.Modules.Preset p : net.rp.rpessentials.module.Modules.Preset.values()) actions.add(p.key());
+        for (String c : moduleState.customs()) actions.add("custom:" + c);
+        if (moduleState.canUndo()) actions.add("undo");
+        // Four buttons a row at most (the presets of the server come after those of the mod).
+        for (int from = 0; from < actions.size(); from += 4) {
+            List<String> row = actions.subList(from, Math.min(actions.size(), from + 4));
+            int gap = 4, bw = (rw - 8 - gap * 3) / 4;
+            ButtonRowList.Row presetRow = new ButtonRowList.Row();
+            int x = 4;
+            for (String action : row) {
+                presetRow.add(actionButton(action, bw), x, 2);
+                x += bw + gap;
+            }
+            rows.add(presetRow);
+        }
+        // The hint, cut to the width of the list: whole on hover.
+        String hint = UiLayout.fit(this.font, "§8" + I18n.get("rpessentials.gui.config.modules_hint"), rw - 8);
+        net.minecraft.client.gui.components.StringWidget hintWidget = new net.minecraft.client.gui.components.StringWidget(
+                this.font.width(hint), 9, Component.literal(hint), this.font);
+        hintWidget.setTooltip(Tooltip.create(Component.translatable("rpessentials.gui.config.modules_hint")));
+        rows.add(new ButtonRowList.Row().add(hintWidget, 4, 7));
+
+        java.util.Set<String> done = new java.util.HashSet<>();
+        // Display mode, right under the presets: a switch Simple / Advanced.
+        choiceRow(rows, done, rw, "configManagerView", "rpessentials.gui.config.display_section", "rpessentials.gui.config.display_mode",
+                "rpessentials.gui.config.display_mode_tooltip", "display_mode",
+                new String[]{"SIMPLE", "ADVANCED"}, new String[]{"rpessentials.modules.display.simple", "rpessentials.modules.display.advanced"});
+        // Who may open the wiki: everyone or the staff.
+        choiceRow(rows, done, rw, "wikiAccess", "rpessentials.gui.config.wiki_section", "rpessentials.gui.config.wiki_access",
+                "rpessentials.gui.config.wiki_access_tooltip", "wiki_access",
+                new String[]{"EVERYONE", "STAFF"}, new String[]{"rpessentials.gui.config.wiki_access.everyone", "rpessentials.gui.config.wiki_access.staff"});
+
+        String q = searchQuery.trim().toLowerCase(java.util.Locale.ROOT);
+        for (net.rp.rpessentials.module.RpModule.Group group : net.rp.rpessentials.module.RpModule.Group.values()) {
+            List<ButtonRowList.Row> groupRows = new ArrayList<>();
+            for (net.rp.rpessentials.module.RpModule m : net.rp.rpessentials.module.RpModule.values()) {
+                if (m.group() != group) continue;
+                ConfigFileEntriesPacket.EntryTransfer e = moduleEntry(m.id());
+                if (e == null) continue;
+                done.add(e.fullPath());
+                String name = I18n.get("rpessentials.module." + m.id());
+                String desc = I18n.get("rpessentials.module." + m.id() + ".desc");
+                if (searching() && !matches(e) && !name.toLowerCase(java.util.Locale.ROOT).contains(q)
+                        && !desc.toLowerCase(java.util.Locale.ROOT).contains(q)) continue;
+                if (e.fullPath().equals(focusPath)) focusIndex = rows.size() + 1 + groupRows.size();
+                groupRows.add(optionRow(e, rw, name, desc));
+            }
+            if (groupRows.isEmpty()) continue;
+            rows.add(sectionRow(I18n.get("rpessentials.modules.group." + group.key())));
+            rows.addAll(groupRows);
+        }
+
+        // Anything else of the file (another version of the mod): the usual rows.
+        for (ConfigFileEntriesPacket.EntryTransfer e : currentEntries) {
+            if (!e.isSection() && !done.contains(e.fullPath()) && (!searching() || matches(e))) {
+                if (e.fullPath().equals(focusPath)) focusIndex = rows.size();
+                rows.add(optionRow(e, rw, formatKeyName(e.key()), e.comment()));
+            }
+        }
+    }
+
+    /** A section with one option that has a few words, shown as a button that goes to the next word. */
+    private void choiceRow(List<ButtonRowList.Row> rows, java.util.Set<String> done, int rw, String key, String sectionKey,
+                           String labelKey, String tooltipKey, String skin, String[] values, String[] valueKeys) {
+        ConfigFileEntriesPacket.EntryTransfer entry = moduleEntry(key);
+        if (entry == null || searching()) return;
+        done.add(entry.fullPath());
+        rows.add(sectionRow(I18n.get(sectionKey)));
+        int current = 0;
+        for (int i = 0; i < values.length; i++) if (values[i].equalsIgnoreCase(value(entry))) current = i;
+        String next = values[(current + 1) % values.length];
+        boolean pending = pendingChanges.containsKey(entry.fullPath());
+        String label = I18n.get(labelKey);
+        net.minecraft.client.gui.components.StringWidget l = new net.minecraft.client.gui.components.StringWidget(
+                this.font.width(label), 9, Component.literal(label).withStyle(st -> st.withColor(pending ? 0xFFDD44 : 0xCCCCCC)), this.font);
+        l.setTooltip(Tooltip.create(Component.translatable(tooltipKey)));
+        int w = 80;
+        if (entry.fullPath().equals(focusPath)) focusIndex = rows.size();
+        rows.add(new ButtonRowList.Row().block(GuiSkin.LIST_ROW, focused(entry) ? 0x6633CCFF : pending ? 0x33FFAA00 : 0x22FFFFFF, 0, 1).add(l, 18, 6)
+                .add(Button.builder(Component.literal(UiLayout.fit(this.font, I18n.get(valueKeys[current]), w - 6)),
+                                b -> { markChange(entry.fullPath(), next, entry.currentValue()); rebuild(); })
+                        .tooltip(Tooltip.create(Component.translatable(tooltipKey)))
+                        .size(w, 16).build(SkinnedButton.named(skin)), rw - w - 2, 2));
+    }
+
+    /** A preset or the undo button: red, the first click asks, the second one sends it. */
+    private Button actionButton(String action, int width) {
+        boolean undo = action.equals("undo");
+        boolean own = action.startsWith("custom:");
+        boolean current = action.equals(moduleState.preset());
+        boolean armed = action.equals(armedAction);
+        String name = undo ? I18n.get("rpessentials.gui.config.undo_short")
+                : own ? I18n.get("rpessentials.modules.preset.own", action.substring(7))
+                : I18n.get("rpessentials.modules.preset." + action);
+        String label = armed ? "§c§l" + I18n.get("rpessentials.gui.config.confirm_short")
+                : current ? "§a✔ " + name : "§c" + name;
+        net.minecraft.network.chat.MutableComponent tip = Component.empty();
+        if (undo) {
+            tip.append(Component.translatable("rpessentials.modules.undo.hover_count", moduleState.undo()));
+        } else {
+            net.rp.rpessentials.module.Modules.Preset preset = net.rp.rpessentials.module.Modules.Preset.byKey(action);
+            tip.append(Component.translatable(own ? "rpessentials.modules.preset.own.desc" : "rpessentials.modules.preset." + action + ".desc"));
+            if (own && !current) {
+                tip.append("\n\n").append(Component.translatable("rpessentials.gui.config.preset_own_apply", name).withStyle(net.minecraft.ChatFormatting.YELLOW));
+                tip.append("\n\n").append(Component.translatable("rpessentials.gui.config.preset_kept").withStyle(net.minecraft.ChatFormatting.GRAY));
+            }
+            if (current) {
+                tip.append("\n\n").append(Component.translatable("rpessentials.modules.already", name).withStyle(net.minecraft.ChatFormatting.GRAY));
+            } else if (preset != null) {
+                tip.append("\n\n").append(Component.translatable("rpessentials.modules.ask.preset", name).withStyle(net.minecraft.ChatFormatting.YELLOW));
+                for (String line : presetChanges(preset)) tip.append("\n").append(Component.literal(line));
+                tip.append("\n\n").append(Component.translatable("rpessentials.gui.config.preset_kept").withStyle(net.minecraft.ChatFormatting.GRAY));
+            }
+        }
+        if (!pendingChanges.isEmpty()) {
+            tip.append("\n\n").append(Component.translatable("rpessentials.gui.config.apply_first").withStyle(net.minecraft.ChatFormatting.RED));
+        } else if (armed) {
+            tip.append("\n\n").append(Component.translatable("rpessentials.gui.config.confirm_tooltip").withStyle(net.minecraft.ChatFormatting.RED));
+        }
+        Button b = Button.builder(Component.literal(UiLayout.fit(this.font, label, width - 6)), btn -> {
+            if (!action.equals(armedAction)) { armedAction = action; rebuild(); return; }
+            armedAction = null;
+            PacketDistributor.sendToServer(new net.rp.rpessentials.network.ModuleActionPacket(action));
+            rebuild();
+        }).tooltip(Tooltip.create(tip)).size(width, 16).build(SkinnedButton.named(undo ? "modules_undo" : "preset"));
+        b.active = !current && pendingChanges.isEmpty();
+        return b;
+    }
+
+    /** What a preset would change, from the switches shown ("+ Dice" / "- Dice", then the display mode). */
+    private List<String> presetChanges(net.rp.rpessentials.module.Modules.Preset preset) {
+        List<String> out = new ArrayList<>();
+        for (net.rp.rpessentials.module.RpModule m : net.rp.rpessentials.module.RpModule.values()) {
+            ConfigFileEntriesPacket.EntryTransfer e = moduleEntry(m.id());
+            if (e == null) continue;
+            boolean on = "true".equalsIgnoreCase(e.currentValue());
+            if (on != preset.wants(m)) out.add((preset.wants(m) ? "§a+ " : "§c- ") + I18n.get("rpessentials.module." + m.id()));
+        }
+        ConfigFileEntriesPacket.EntryTransfer mode = moduleEntry("configManagerView");
+        if (mode != null && !mode.currentValue().equalsIgnoreCase(preset.display().name())) {
+            out.add("§e" + I18n.get("rpessentials.modules.display.change",
+                    I18n.get("rpessentials.modules.display." + mode.currentValue().toLowerCase(java.util.Locale.ROOT)),
+                    I18n.get("rpessentials.modules.display." + preset.display().name().toLowerCase(java.util.Locale.ROOT))));
+        }
+        if (out.isEmpty()) out.add("§8-");
+        return out;
+    }
+
+    /** Module switches turned off by the changes not applied yet. */
+    private int modulesTurnedOff() {
+        if (!MODULES_FILE.equals(selectedFileId) || currentEntries == null) return 0;
+        int n = 0;
+        for (net.rp.rpessentials.module.RpModule m : net.rp.rpessentials.module.RpModule.values()) {
+            ConfigFileEntriesPacket.EntryTransfer e = moduleEntry(m.id());
+            if (e != null && "false".equalsIgnoreCase(pendingChanges.get(e.fullPath()))) n++;
+        }
+        return n;
     }
 
     /**
@@ -455,7 +738,8 @@ public class ConfigManagerScreen extends net.rp.rpessentials.client.skin.CanvasS
         int formW = this.width - formX - MARGIN * 2;
         int closeW = 52;
         // Apply | Discard | Refresh ............ Close
-        int[] r = UiLayout.row(formX, formW - closeW - UiLayout.GAP * 2, UiLayout.GAP, 160, 60, 20);
+        // ... | Refresh ..... Wiki | Close
+        int[] r = UiLayout.row(formX, formW - closeW - 20 - UiLayout.GAP * 3, UiLayout.GAP, 160, 60, 20);
 
         // Apply button
         applyButton = Button.builder(Component.literal(""), btn -> {
@@ -466,13 +750,22 @@ public class ConfigManagerScreen extends net.rp.rpessentials.client.skin.CanvasS
                 rebuild();
                 return;
             }
+            // Turning modules off makes them disappear for everyone at once: asks once more too.
+            if (modulesTurnedOff() > 0 && !confirmModulesOff) {
+                confirmModulesOff = true;
+                rebuild();
+                return;
+            }
             confirmProfessionToggle = false;
+            confirmModulesOff = false;
             applyChanges();
         }).pos(r[0], y).size(r[1], 20)
                 .tooltip(confirmProfessionToggle && professionTogglePending() != null
                         ? Tooltip.create(Component.translatable("true".equals(professionTogglePending())
                                 ? "rpessentials.gui.config.professions_enable_tooltip"
                                 : "rpessentials.gui.config.professions_disable_tooltip"))
+                        : confirmModulesOff && modulesTurnedOff() > 0
+                        ? Tooltip.create(Component.translatable("rpessentials.gui.config.modules_off_tooltip"))
                         : null)
                 .build(SkinnedButton.named("apply"));
         applyButton.active = !pendingChanges.isEmpty();
@@ -503,6 +796,13 @@ public class ConfigManagerScreen extends net.rp.rpessentials.client.skin.CanvasS
         // Close (asks again when changes are not applied)
         String closeLabel = SaveUi.closeLabel(confirmClose, "rpessentials.gui.config.btn_close");
         int cw = Math.max(closeW, this.font.width(closeLabel) + 10);
+
+        // Wiki, on the page of the file shown (back here with Back or Escape).
+        if (WikiScreen.allowed()) addRenderableWidget(Button.builder(Component.literal("?"),
+                        btn -> Minecraft.getInstance().setScreen(new WikiScreen(this, wikiPage(selectedFileId))))
+                .pos(formX + formW - cw - UiLayout.GAP - 20, y).size(20, 20)
+                .tooltip(WikiScreen.tooltip())
+                .build(SkinnedButton.named("wiki")));
         addRenderableWidget(Button.builder(Component.literal(closeLabel), btn -> onClose())
                 .pos(formX + formW - cw, y).size(cw, 20)
                 .tooltip(SaveUi.closeTooltip(confirmClose))
@@ -580,12 +880,15 @@ public class ConfigManagerScreen extends net.rp.rpessentials.client.skin.CanvasS
                 this.height - FOOTER_H - 6, 0xFF444444);
 
         if (confirmProfessionToggle && professionTogglePending() == null) { confirmProfessionToggle = false; rebuild(); }
+        if (confirmModulesOff && modulesTurnedOff() == 0) { confirmModulesOff = false; rebuild(); }
         if (applyButton != null) {
             // Bold when there is something to apply, like every save button.
             String applyLabel = confirmProfessionToggle && professionTogglePending() != null
                     ? "§c§l" + I18n.get("true".equals(professionTogglePending())
                             ? "rpessentials.gui.config.professions_enable_confirm"
                             : "rpessentials.gui.config.professions_disable_confirm")
+                    : confirmModulesOff && modulesTurnedOff() > 0
+                    ? "§c§l" + I18n.get("rpessentials.gui.config.modules_off_confirm", modulesTurnedOff())
                     : !pendingChanges.isEmpty()
                     ? "§l" + I18n.get("rpessentials.gui.config.btn_apply", pendingChanges.size())
                     : I18n.get("rpessentials.gui.config.btn_no_change");
@@ -691,14 +994,40 @@ public class ConfigManagerScreen extends net.rp.rpessentials.client.skin.CanvasS
         return n;
     }
 
-    /** Entries shown: all of them, or the matching options with their section titles. */
+    /** Simple display mode, and the advanced options not asked for. */
+    private boolean simpleView() {
+        return moduleState.simple() && !showAdvanced;
+    }
+
+    /** The value is not the default one (changed here or in the file). */
+    private static boolean edited(ConfigFileEntriesPacket.EntryTransfer e) {
+        return !e.currentValue().equals(e.defaultValue());
+    }
+
+    /**
+     * Shown in the list: a search shows every match (advanced too); otherwise the Simple display mode hides the
+     * advanced options that still have their default value.
+     */
+    private boolean shown(ConfigFileEntriesPacket.EntryTransfer e) {
+        if (searching()) return matches(e);
+        return !simpleView() || !e.advanced() || edited(e) || pendingChanges.containsKey(e.fullPath()) || e.fullPath().equals(focusPath);
+    }
+
+    /** Options hidden by the Simple display mode. */
+    private int hiddenCount(List<ConfigFileEntriesPacket.EntryTransfer> all) {
+        int n = 0;
+        for (var e : all) if (!e.isSection() && !shown(e)) n++;
+        return n;
+    }
+
+    /** Entries shown: all of them, or the shown options with their section titles. */
     private List<ConfigFileEntriesPacket.EntryTransfer> filtered(List<ConfigFileEntriesPacket.EntryTransfer> all) {
-        if (!searching()) return all;
+        if (!searching() && !simpleView()) return all;
         List<ConfigFileEntriesPacket.EntryTransfer> out = new ArrayList<>();
         ConfigFileEntriesPacket.EntryTransfer section = null;
         for (var e : all) {
             if (e.isSection()) { section = e; continue; }
-            if (!matches(e)) continue;
+            if (!shown(e)) continue;
             if (section != null) { out.add(section); section = null; }
             out.add(e);
         }
@@ -737,6 +1066,11 @@ public class ConfigManagerScreen extends net.rp.rpessentials.client.skin.CanvasS
     @Override
     public void tick() {
         super.tick();
+        // The highlight of a wiki link ends after a few seconds (the option stays shown until the screen closes).
+        if (focusPath != null && focusScrolled && !focusExpired && net.minecraft.Util.getMillis() >= focusUntil) {
+            focusExpired = true;
+            rebuild();
+        }
         if (!loading || loadFailed || selectedFileId == null) return;
         long now = net.minecraft.Util.getMillis();
         if (now - requestSentAt < RETRY_DELAY_MS) return;
@@ -766,7 +1100,7 @@ public class ConfigManagerScreen extends net.rp.rpessentials.client.skin.CanvasS
      * What the option expects when {@code value} is not accepted (wrong word, not a number, out of range,
      * not true / false), null when the value is fine.
      */
-    private static String problemOf(ConfigFileEntriesPacket.EntryTransfer e, String value) {
+    private String problemOf(ConfigFileEntriesPacket.EntryTransfer e, String value) {
         if (value == null || e.isSection()) return null;
         String v = value.trim();
         switch (e.type()) {
@@ -782,11 +1116,12 @@ public class ConfigManagerScreen extends net.rp.rpessentials.client.skin.CanvasS
                 return e.hasRange() && (d < e.rangeMin() || d > e.rangeMax()) ? range : null;
             }
             case LIST_STRING, LIST_INT -> { return null; }
-            default -> { return net.rp.rpessentials.config.ConfigRules.problem(e.fullPath(), value); }
+            // The rule of this file's option: another file (an add-on) may have an option at the same path.
+            default -> { return net.rp.rpessentials.config.ConfigRules.problem(selectedFileId, e.fullPath(), value); }
         }
     }
 
-    private static int textColor(ConfigFileEntriesPacket.EntryTransfer e, String value) {
+    private int textColor(ConfigFileEntriesPacket.EntryTransfer e, String value) {
         return problemOf(e, value) != null ? 0xFF5555 : 0xE0E0E0;
     }
 
@@ -807,15 +1142,22 @@ public class ConfigManagerScreen extends net.rp.rpessentials.client.skin.CanvasS
         // Nothing is sent while a value is wrong: its row turns red and the chat says how many to fix.
         if (currentEntries != null) {
             int wrong = 0;
+            net.minecraft.network.chat.MutableComponent which = Component.empty();
             for (ConfigFileEntriesPacket.EntryTransfer e : currentEntries) {
                 String pending = pendingChanges.get(e.fullPath());
-                if (pending != null && problemOf(e, pending) != null) wrong++;
+                String problem = pending == null ? null : problemOf(e, pending);
+                if (problem == null) continue;
+                wrong++;
+                // Which option, what was typed and what it expects: the line may be far in the list.
+                which.append("\n").append(Component.translatable("rpessentials.gui.config.invalid_value_line",
+                        formatKeyName(e.key()), pending.length() > 40 ? pending.substring(0, 37) + "..." : pending, problem)
+                        .withStyle(net.minecraft.ChatFormatting.GRAY));
             }
             if (wrong > 0) {
                 if (Minecraft.getInstance().player != null) {
                     Minecraft.getInstance().player.displayClientMessage(
                             Component.translatable("rpessentials.gui.config.invalid_values", wrong)
-                                    .withStyle(net.minecraft.ChatFormatting.RED), false);
+                                    .withStyle(net.minecraft.ChatFormatting.RED).append(which), false);
                 }
                 rebuild();
                 return;
@@ -1085,6 +1427,20 @@ public class ConfigManagerScreen extends net.rp.rpessentials.client.skin.CanvasS
 
         @Override
         public boolean isPauseScreen() { return false; }
+    }
+
+    /** Wiki page that explains a config file. */
+    private static String wikiPage(String fileId) {
+        if (fileId == null) return "config";
+        return switch (fileId) {
+            case "modules" -> "modules";
+            case "chat" -> "chat";
+            case "schedule" -> "schedule-staff";
+            case "moderation" -> "moderation";
+            case "professions" -> "professions-staff";
+            case "rp" -> "rp-actions";
+            default -> "config";
+        };
     }
 
     private void refreshFile() {

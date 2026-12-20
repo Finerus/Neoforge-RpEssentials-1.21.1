@@ -34,6 +34,7 @@ public final class ConfigRefresh {
         boolean moderation = all || spec == ModerationConfig.SPEC;
         boolean professions = all || spec == ProfessionConfig.SPEC;
         boolean rp = all || spec == RpConfig.SPEC;
+        boolean modules = all || spec == ModulesConfig.SPEC;
 
         if (core) {
             RpEssentialsRoleManager.clearAll();
@@ -54,6 +55,8 @@ public final class ConfigRefresh {
             RpEssentialsPatternUtils.clearCache();
         }
         if (rp) { ImmersivePresetHelper.clearCache(); DiceManager.clearCache(); }
+        // A module turned on or off (file edited, Config Manager): new commands and screens for everyone.
+        if (modules && server != null) net.rp.rpessentials.module.Modules.refresh(server);
         if (server == null) return;
         if (moderation) VanishManager.refreshAll(server);
 

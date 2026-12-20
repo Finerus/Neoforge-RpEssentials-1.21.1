@@ -87,7 +87,7 @@ public final class HistoryManager {
     // ── Config ───────────────────────────────────────────────────────────────
 
     public static boolean enabled() {
-        return Cfg.get(ModerationConfig.HISTORY_ENABLED, true);
+        return net.rp.rpessentials.module.RpModule.HISTORY.on() && Cfg.get(ModerationConfig.HISTORY_ENABLED, true);
     }
 
     /** Days kept for a type: the type's own line, else "*", else 365. -1 = forever. */

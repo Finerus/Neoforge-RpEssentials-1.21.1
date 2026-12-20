@@ -235,7 +235,7 @@ public class RpEssentialsConfig {
                                         + "rpessentials.bypass.worldborder,rpessentials.bypass.autounwhitelist,rpessentials.bypass.deathrpwhitelist",
                                 "builder;builder;rpessentials.bypass.schedule,rpessentials.bypass.profession,rpessentials.bypass.worldborder,"
                                         + "rpessentials.bypass.autounwhitelist,rpessentials.bypass.deathrpwhitelist",
-                                "player;player"
+                                "player;player;"
                         ),
                         obj -> obj instanceof String && ((String) obj).contains(";"));
 
@@ -609,6 +609,19 @@ public class RpEssentialsConfig {
         BUILDER.pop();
 
         SPEC = BUILDER.build();
+        // Hidden in the Simple display mode (Config Manager) while they have their default value.
+        ConfigAccess.advanced(WHITELIST, BLACKLIST, ALWAYS_VISIBLE_LIST, BLUR_SPECTATORS, WHITELIST_EXEMPT_PROFESSIONS,
+                OBFUSCATED_NAME_LENGTH, OBFUSCATE_PREFIX, BLUR_STYLE, BLUR_CODES, NAMETAG_BLUR_MODE, SNEAK_PROXIMITY_DISTANCE,
+                OPS_SEE_ALL, DEBUG_SELF_BLUR, SHOW_NAMETAG_PREFIX_SUFFIX,
+                PROTECT_ROLE_TAGS, LP_SYNC_ENABLED, LP_SYNC_IMPORT_ALL_GROUPS, OP_LEVEL_BYPASS, USE_LUCKPERMS_GROUPS,
+                WORLD_BORDER_SHAPE, WORLD_BORDER_TELEPORT_ENABLED, WORLD_BORDER_DIMENSION_OVERRIDES, WORLD_BORDER_PREWARN_MESSAGE,
+                WORLD_BORDER_PREWARN_DISTANCE, WORLD_BORDER_MESSAGE, WORLD_BORDER_CHECK_INTERVAL, ZONE_ACTIONS, ZONE_MESSAGE_MODE,
+                DEATH_RP_DEATH_MESSAGE, DEATH_RP_DEATH_SOUND, DEATH_RP_DEATH_SOUND_VOLUME, DEATH_RP_DEATH_SOUND_PITCH,
+                DEATH_RP_PLAYER_ENABLE_MSG, DEATH_RP_PLAYER_ENABLE_MODE, DEATH_RP_PLAYER_DISABLE_MSG, DEATH_RP_PLAYER_DISABLE_MODE,
+                DEATH_RP_PLAYER_TOGGLE_SOUND, DEATH_RP_PLAYER_TOGGLE_SOUND_VOLUME, DEATH_RP_PLAYER_TOGGLE_SOUND_PITCH,
+                DEATH_RP_GLOBAL_ENABLE_MSG, DEATH_RP_GLOBAL_ENABLE_MODE, DEATH_RP_GLOBAL_DISABLE_MSG, DEATH_RP_GLOBAL_DISABLE_MODE,
+                DEATH_RP_GLOBAL_TOGGLE_SOUND, DEATH_RP_GLOBAL_TOGGLE_SOUND_VOLUME, DEATH_RP_GLOBAL_TOGGLE_SOUND_PITCH,
+                UNPREFIXED_STAFF_COMMANDS, UNPREFIXED_RP_COMMANDS, DISCORD_USERNAME, DISCORD_BOT_TOKEN, DISCORD_CHANNEL_ID, DISCORD_MANAGE);
 
         ConfigAccess.secret(DISCORD_WEBHOOK_URL, DISCORD_BOT_TOKEN);
         // zoneActions: commands run with OP level 4.

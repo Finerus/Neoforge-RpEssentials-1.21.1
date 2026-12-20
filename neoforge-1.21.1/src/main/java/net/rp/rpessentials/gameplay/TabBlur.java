@@ -99,7 +99,7 @@ public final class TabBlur {
         if (s != null) return s;
         if (Cfg.ready(RpEssentialsConfig.SPEC)) {
             s = new Settings(
-                    RpEssentialsConfig.ENABLE_BLUR.get(),
+                    net.rp.rpessentials.module.RpModule.NAME_BLUR.on() && RpEssentialsConfig.ENABLE_BLUR.get(),
                     RpEssentialsConfig.OPS_SEE_ALL.get(),
                     RpEssentialsConfig.DEBUG_SELF_BLUR.get(),
                     RpEssentialsConfig.BLUR_SPECTATORS.get(),

@@ -25,7 +25,7 @@ public final class BackupManager {
 
     public static void tick() {
         if (Cfg.ready(RpEssentialsConfig.SPEC)) {
-            if (!RpEssentialsConfig.BACKUP_ENABLED.get()) return;
+            if (!net.rp.rpessentials.module.RpModule.BACKUPS.on() || !RpEssentialsConfig.BACKUP_ENABLED.get()) return;
             long every = RpEssentialsConfig.BACKUP_INTERVAL_HOURS.get() * 3_600_000L;
             if (System.currentTimeMillis() - lastRun < every) return;
             run(RpEssentialsConfig.BACKUP_KEEP.get());

@@ -72,7 +72,7 @@ public class RpEssentialsChatFormatter {
      * @param isGlobal true = format global, false = format proximité
      */
     public static Component formatChatMessage(ServerPlayer sender, String message, boolean isGlobal) {
-        if (!safeGetBool(ChatConfig.ENABLE_CHAT_FORMAT)) {
+        if (!net.rp.rpessentials.module.RpModule.CHAT_FORMAT.on() || !safeGetBool(ChatConfig.ENABLE_CHAT_FORMAT)) {
             return Component.literal("<" + sender.getName().getString() + "> " + message);
         }
 

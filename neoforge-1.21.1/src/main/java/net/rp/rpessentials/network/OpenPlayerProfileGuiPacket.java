@@ -27,7 +27,9 @@ public record OpenPlayerProfileGuiPacket(
         List<String> availableRoles,
         List<String> availablePlatforms,
         /** Open reports (open or in progress) against each player; players without any are left out. */
-        java.util.Map<UUID, Integer> openReports
+        java.util.Map<UUID, Integer> openReports,
+        /** Players excluded until the next session, with the reason ("" when none was given). */
+        java.util.Map<UUID, String> sessionBans
 ) implements CustomPacketPayload {
 
     // =========================================================================
@@ -123,7 +125,11 @@ public record OpenPlayerProfileGuiPacket(
                     java.util.Map<UUID, Integer> reports = new java.util.HashMap<>();
                     for (int i = 0; i < reportCount; i++) reports.put(buf.readUUID(), buf.readVarInt());
 
-                    return new OpenPlayerProfileGuiPacket(players, profIds, roles, plats, reports);
+                    int banCount = buf.readVarInt();
+                    java.util.Map<UUID, String> bans = new java.util.HashMap<>();
+                    for (int i = 0; i < banCount; i++) bans.put(buf.readUUID(), buf.readUtf());
+
+                    return new OpenPlayerProfileGuiPacket(players, profIds, roles, plats, reports, bans);
                 }
 
                 @Override
@@ -164,6 +170,11 @@ public record OpenPlayerProfileGuiPacket(
                         buf.writeUUID(e.getKey());
                         buf.writeVarInt(e.getValue());
                     }
+                    buf.writeVarInt(packet.sessionBans().size());
+                    for (var e : packet.sessionBans().entrySet()) {
+                        buf.writeUUID(e.getKey());
+                        buf.writeUtf(e.getValue());
+                    }
                 }
             };
 
@@ -182,7 +193,8 @@ public record OpenPlayerProfileGuiPacket(
                     packet.availableProfessionIds(),
                     packet.availableRoles(),
                     packet.availablePlatforms(),
-                    packet.openReports()
+                    packet.openReports(),
+                    packet.sessionBans()
             );
         });
     }

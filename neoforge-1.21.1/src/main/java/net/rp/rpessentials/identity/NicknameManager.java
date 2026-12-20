@@ -168,6 +168,7 @@ public class NicknameManager {
      * Récupère le nickname d'un joueur
      */
     public static String getNickname(UUID playerUUID) {
+        if (!net.rp.rpessentials.module.RpModule.NICKNAMES.on()) return null;
         ensureInitialized();
         return nicknames.get(playerUUID);
     }
@@ -216,6 +217,7 @@ public class NicknameManager {
      * Vérifie si un joueur a un nickname
      */
     public static boolean hasNickname(UUID playerUUID) {
+        if (!net.rp.rpessentials.module.RpModule.NICKNAMES.on()) return false;
         ensureInitialized();
         return nicknames.containsKey(playerUUID);
     }

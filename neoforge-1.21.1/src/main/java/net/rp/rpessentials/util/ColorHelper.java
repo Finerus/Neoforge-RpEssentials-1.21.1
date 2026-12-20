@@ -12,7 +12,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Helper pour parser les codes couleur Minecraft (§ et &)
+ * Helper pour parser les codes couleur Minecraft (§ et &), les couleurs hex ({@code &#RRGGBB}, {@code <#RRGGBB>})
+ * et les dégradés ({@code <grad:#RRGGBB:#RRGGBB>texte</grad>}).
  */
 public class ColorHelper {
 
@@ -20,6 +21,8 @@ public class ColorHelper {
     private static final Pattern STRIP_CODE = Pattern.compile("(?i)§(?:#[0-9a-f]{6}|[0-9a-fk-or])");
     private static final Pattern ANY_CODE = Pattern.compile("§(?:#[0-9a-fA-F]{6}|.)");
     private static final Pattern GRADIENT = Pattern.compile("<grad:#([0-9a-fA-F]{6}):#([0-9a-fA-F]{6})>(.*?)(?:</grad>|$)");
+    /** {@code <#RRGGBB>}: a hex color written like a tag, same as {@code &#RRGGBB}. */
+    private static final Pattern HEX_TAG = Pattern.compile("<#([0-9a-fA-F]{6})>");
 
     /**
      * Parse un texte avec des codes couleur et retourne un Component
@@ -82,6 +85,7 @@ public class ColorHelper {
     }
 
     private static String expandGradients(String text) {
+        if (text.indexOf("<#") >= 0) text = HEX_TAG.matcher(text).replaceAll("§#$1");
         if (text.indexOf("<grad:") < 0) return text;
         Matcher m = GRADIENT.matcher(text);
         StringBuilder out = new StringBuilder();

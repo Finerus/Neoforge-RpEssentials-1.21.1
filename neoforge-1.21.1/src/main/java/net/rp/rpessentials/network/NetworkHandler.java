@@ -55,7 +55,7 @@ public class NetworkHandler {
                 SyncFeaturesPacket.STREAM_CODEC,
                 new DirectionalPayloadHandler<>(
                         (packet, ctx) -> ctx.enqueueWork(() ->
-                                net.rp.rpessentials.client.ClientFeatures.set(packet.professionsEnabled())),
+                                net.rp.rpessentials.client.ClientFeatures.set(packet.professionsEnabled(), packet.offModules())),
                         null
                 )
         );
@@ -188,6 +188,59 @@ public class NetworkHandler {
                 SaveConfigEntriesPacket.TYPE,
                 SaveConfigEntriesPacket.STREAM_CODEC,
                 new DirectionalPayloadHandler<>(null, PacketGuard.limit(SaveConfigEntriesPacket::handleOnServer))
+        );
+
+        // In-game wiki (/rp wiki)
+        registrar.playToClient(
+                OpenWikiPacket.TYPE,
+                OpenWikiPacket.STREAM_CODEC,
+                new DirectionalPayloadHandler<>(OpenWikiPacket::handleOnClient, null)
+        );
+        // Pages of the server, images and variables of the wiki
+        registrar.playToClient(
+                WikiSyncPacket.TYPE,
+                WikiSyncPacket.STREAM_CODEC,
+                new DirectionalPayloadHandler<>(WikiSyncPacket::handleOnClient, null)
+        );
+        registrar.playToClient(
+                WikiDataPacket.TYPE,
+                WikiDataPacket.STREAM_CODEC,
+                new DirectionalPayloadHandler<>(WikiDataPacket::handleOnClient, null)
+        );
+        registrar.playToServer(
+                WikiRequestPacket.TYPE,
+                WikiRequestPacket.STREAM_CODEC,
+                new DirectionalPayloadHandler<>(null, PacketGuard.limit(WikiRequestPacket::handleOnServer))
+        );
+        // Editor of the wiki
+        registrar.playToServer(
+                WikiEditPacket.TYPE,
+                WikiEditPacket.STREAM_CODEC,
+                new DirectionalPayloadHandler<>(null, PacketGuard.limit(WikiEditPacket::handleOnServer))
+        );
+        registrar.playToClient(
+                WikiSourcePacket.TYPE,
+                WikiSourcePacket.STREAM_CODEC,
+                new DirectionalPayloadHandler<>(WikiSourcePacket::handleOnClient, null)
+        );
+
+        // Setup wizard of the modules
+        registrar.playToClient(
+                OpenSetupWizardPacket.TYPE,
+                OpenSetupWizardPacket.STREAM_CODEC,
+                new DirectionalPayloadHandler<>(OpenSetupWizardPacket::handleOnClient, null)
+        );
+        registrar.playToServer(
+                SetupActionPacket.TYPE,
+                SetupActionPacket.STREAM_CODEC,
+                new DirectionalPayloadHandler<>(null, PacketGuard.limit(SetupActionPacket::handleOnServer))
+        );
+
+        // C→S: preset or undo from the Modules page
+        registrar.playToServer(
+                ModuleActionPacket.TYPE,
+                ModuleActionPacket.STREAM_CODEC,
+                new DirectionalPayloadHandler<>(null, PacketGuard.limit(ModuleActionPacket::handleOnServer))
         );
 
         registrar.playToClient(

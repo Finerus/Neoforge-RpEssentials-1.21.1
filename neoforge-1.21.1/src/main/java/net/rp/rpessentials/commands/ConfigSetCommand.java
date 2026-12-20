@@ -193,7 +193,7 @@ public final class ConfigSetCommand {
                 case BOOLEAN -> { values.add("true"); values.add("false"); }
                 default -> {
                     List<String> hint = VALUE_HINTS.get(o.entry().key());
-                    net.rp.rpessentials.config.ConfigRules.Rule rule = net.rp.rpessentials.config.ConfigRules.rule(o.entry().fullPath());
+                    net.rp.rpessentials.config.ConfigRules.Rule rule = net.rp.rpessentials.config.ConfigRules.rule(o.fileId(), o.entry().fullPath());
                     if (hint == null && rule != null) hint = List.of(rule.expected().split(", "));
                     // "IMMERSIVE:<preset>" explains the format in errors; it is not a value to insert.
                     if (hint != null) for (String h : hint) if (!h.contains("<")) values.add(h);
@@ -239,7 +239,7 @@ public final class ConfigSetCommand {
         int applied = ConfigInspector.applyAndSave(o.fileId(), Map.of(o.entry().fullPath(), value));
         if (applied <= 0) {
             src.sendFailure(Msg.c(src, MessagesConfig.STAFF_CFG_INVALID_VALUE, "option", o.name(), "value", value,
-                    "expected", expected(o.entry())));
+                    "expected", expected(o.fileId(), o.entry())));
             return 0;
         }
         ConfigRefresh.refresh(src.getServer(), ConfigInspector.specOf(o.fileId()));
@@ -286,11 +286,11 @@ public final class ConfigSetCommand {
     }
 
     /** What the option accepts, for the error message. */
-    private static String expected(ConfigInspector.EntryData e) {
+    private static String expected(String fileId, ConfigInspector.EntryData e) {
         String type = e.type().name().toLowerCase(Locale.ROOT);
         if (e.hasRange()) type += " [" + fmt(e.rangeMin()) + " - " + fmt(e.rangeMax()) + "]";
         List<String> hint = VALUE_HINTS.get(e.key());
-        net.rp.rpessentials.config.ConfigRules.Rule rule = net.rp.rpessentials.config.ConfigRules.rule(e.fullPath());
+        net.rp.rpessentials.config.ConfigRules.Rule rule = net.rp.rpessentials.config.ConfigRules.rule(fileId, e.fullPath());
         if (e.type() == ConfigInspector.ValueType.BOOLEAN) type = "true / false";
         else if (rule != null) type += " (" + rule.expected() + ")";
         else if (hint != null) type += " (" + String.join(", ", hint) + ")";

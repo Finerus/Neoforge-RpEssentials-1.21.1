@@ -267,8 +267,8 @@ public class WorldBorderManager {
     public static void tick(MinecraftServer server) {
         boolean border, zones;
         try {
-            border = RpEssentialsConfig.ENABLE_WORLD_BORDER.get();
-            zones = RpEssentialsConfig.ENABLE_NAMED_ZONES.get();
+            border = net.rp.rpessentials.module.RpModule.WORLD_BORDER.on() && RpEssentialsConfig.ENABLE_WORLD_BORDER.get();
+            zones = net.rp.rpessentials.module.RpModule.NAMED_ZONES.on() && RpEssentialsConfig.ENABLE_NAMED_ZONES.get();
             if (!border) {
                 hasBeenPrewarned.clear();
                 hasBeenWarned.clear();

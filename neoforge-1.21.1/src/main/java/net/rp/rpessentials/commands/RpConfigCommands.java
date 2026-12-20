@@ -120,6 +120,9 @@ public class RpConfigCommands {
         PendingActionManager.reload();
         VanishManager.refreshAll(ctx.getSource().getServer());
         PendingProfileManager.reload();
+        net.rp.rpessentials.wiki.WikiServer.load();
+        net.rp.rpessentials.wiki.WikiServer.syncAll(ctx.getSource().getServer());
+        net.rp.rpessentials.util.ItemIcons.clearCache();
 
         // Sync client
         if (Cfg.ready(RpEssentialsConfig.SPEC)) {

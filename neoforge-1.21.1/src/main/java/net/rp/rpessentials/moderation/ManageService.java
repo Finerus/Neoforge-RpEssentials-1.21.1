@@ -40,7 +40,7 @@ import net.rp.rpessentials.util.ColorHelper;
 public final class ManageService {
 
     public enum Action {
-        WHITELIST_ADD, WHITELIST_REMOVE, KICK, BAN, TEMPBAN, PARDON, OP, DEOP,
+        WHITELIST_ADD, WHITELIST_REMOVE, KICK, BAN, TEMPBAN, SESSION_BAN, PARDON, OP, DEOP,
         CLEAR_INVENTORY, CLEAR_ENDER, ABSENCE_ADD, ABSENCE_REMOVE,
         CLEAR_NICKNAME, CLEAR_ROLE, CLEAR_PROFESSION, RESET_ALL,
         TP_TO_PLAYER, TP_PLAYER_HERE, TP_PLAYER_PLATFORM, TP_PLAYER_AFK,
@@ -61,13 +61,27 @@ public final class ManageService {
             return this == CLEAR_INVENTORY || this == CLEAR_ENDER || this == CLEAR_ROLE;
         }
 
-        /** False for the profession action while the profession system is turned off. */
+        /** The module the action belongs to, null when it belongs to none. */
+        public net.rp.rpessentials.module.RpModule module() {
+            return switch (this) {
+                case ABSENCE_ADD, ABSENCE_REMOVE -> net.rp.rpessentials.module.RpModule.ABSENCES;
+                case CLEAR_NICKNAME -> net.rp.rpessentials.module.RpModule.NICKNAMES;
+                case CLEAR_PROFESSION -> net.rp.rpessentials.module.RpModule.PROFESSIONS;
+                case TP_PLAYER_PLATFORM -> net.rp.rpessentials.module.RpModule.PLATFORMS;
+                case TP_PLAYER_AFK -> net.rp.rpessentials.module.RpModule.AFK;
+                case VANISH, UNVANISH -> net.rp.rpessentials.module.RpModule.VANISH;
+                default -> null;
+            };
+        }
+
+        /** False while its module is off, and for the profession action while the profession system is turned off. */
         public boolean available() {
+            if (module() != null && !module().on()) return false;
             return this != CLEAR_PROFESSION || net.rp.rpessentials.config.ProfessionConfig.enabled();
         }
 
         public boolean selfBlocked() {
-            return this == KICK || this == BAN || this == TEMPBAN || this == DEOP || this == RESET_ALL
+            return this == KICK || this == BAN || this == TEMPBAN || this == SESSION_BAN || this == DEOP || this == RESET_ALL
                     || this == TP_TO_PLAYER || this == TP_PLAYER_HERE;
         }
     }
@@ -149,6 +163,10 @@ public final class ManageService {
             return fail(admin, MessagesConfig.MANAGE_NO_PERMISSION, "node", RpPerm.manage(action).node());
         }
 
+        if (action.module() != null && !action.module().on()) {
+            return fail(admin, MessagesConfig.MANAGE_MODULE_OFF, "module", action.module().id());
+        }
+
         PlayerList pl = server.getPlayerList();
         GameProfile profile = resolveProfile(server, uuid);
         String name = profile.getName();
@@ -204,8 +222,21 @@ public final class ManageService {
                 yield ok(admin, MessagesConfig.MANAGE_TEMPBANNED, "player", name,
                         "date", net.rp.rpessentials.util.TimeHelper.format("dd/MM/yyyy HH:mm", until.getTime()));
             }
+            case SESSION_BAN -> {
+                // Until the next session: see SessionBanManager.
+                if (self) yield fail(admin, MessagesConfig.MANAGE_BAN_SELF);
+                if (SessionBanManager.isBanned(uuid)) yield fail(admin, MessagesConfig.MANAGE_SESSION_ALREADY, "player", name);
+                SessionBanManager.ban(uuid, name, finalReason, adminName);
+                if (online != null) online.connection.disconnect(SessionBanManager.screen(SessionBanManager.get(uuid)));
+                yield ok(admin, MessagesConfig.MANAGE_SESSION_BANNED, "player", name);
+            }
             case PARDON -> {
-                if (!pl.getBans().isBanned(profile)) yield fail(admin, MessagesConfig.MANAGE_NOT_BANNED, "player", name);
+                // Also ends an exclusion until the next session.
+                boolean session = SessionBanManager.lift(uuid);
+                if (!pl.getBans().isBanned(profile)) {
+                    yield session ? ok(admin, MessagesConfig.MANAGE_PARDONED, "player", name)
+                            : fail(admin, MessagesConfig.MANAGE_NOT_BANNED, "player", name);
+                }
                 pl.getBans().remove(profile);
                 yield ok(admin, MessagesConfig.MANAGE_PARDONED, "player", name);
             }

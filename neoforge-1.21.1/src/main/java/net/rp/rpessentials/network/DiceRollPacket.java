@@ -34,7 +34,7 @@ public record DiceRollPacket(String diceName) implements CustomPacketPayload {
             if (!(ctx.player() instanceof ServerPlayer player)) return;
 
             if (Cfg.ready(RpConfig.SPEC)) {
-                if (!RpConfig.ENABLE_DICE_SYSTEM.get()) return;
+                if (!net.rp.rpessentials.module.RpModule.DICE.on() || !RpConfig.ENABLE_DICE_SYSTEM.get()) return;
             } else { return; }
             // Same rule as /roll, and a pause between two rolls even when diceCooldownSeconds is 0.
             if (!RpPerms.has(player, RpPerm.PLAYER_ROLL)) return;

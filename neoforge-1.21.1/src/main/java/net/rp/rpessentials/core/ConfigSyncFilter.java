@@ -30,7 +30,8 @@ public final class ConfigSyncFilter {
             PREFIX + "moderation.toml", ModerationConfig.SPEC,
             PREFIX + "professions.toml", ProfessionConfig.SPEC,
             PREFIX + "messages.toml", MessagesConfig.SPEC,
-            PREFIX + "rp.toml", RpConfig.SPEC);
+            PREFIX + "rp.toml", RpConfig.SPEC,
+            PREFIX + "modules.toml", ModulesConfig.SPEC);
 
     private record Built(List<Object> values, byte[] bytes) {}
 

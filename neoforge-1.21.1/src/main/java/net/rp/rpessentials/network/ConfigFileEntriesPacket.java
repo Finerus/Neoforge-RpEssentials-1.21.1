@@ -23,8 +23,27 @@ import java.util.List;
  * The ValueType is encoded as a byte to keep the packet compact.
  * Comments may be long but are bounded per-entry.
  */
-public record ConfigFileEntriesPacket(String fileId, List<EntryTransfer> entries)
+public record ConfigFileEntriesPacket(String fileId, List<EntryTransfer> entries, ModuleState modules)
         implements CustomPacketPayload {
+
+    /**
+     * State of the modules, sent with every file: {@code simple} = Simple display mode (advanced options hidden),
+     * {@code preset} = key of the preset the switches match ("custom:&lt;name&gt;" for one of the server, "" = none),
+     * {@code undo} = how many presets can be undone, {@code customs} = names of the presets of the server.
+     */
+    public record ModuleState(boolean simple, String preset, int undo, List<String> customs) {
+        public boolean canUndo() { return undo > 0; }
+
+        static ModuleState now() {
+            net.minecraft.server.MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+            net.rp.rpessentials.module.Modules.Preset p = net.rp.rpessentials.module.Modules.current();
+            net.rp.rpessentials.module.Modules.Custom c = p == null ? net.rp.rpessentials.module.Modules.currentCustom() : null;
+            return new ModuleState(net.rp.rpessentials.module.Modules.displayMode() == net.rp.rpessentials.config.ModulesConfig.DisplayMode.SIMPLE,
+                    p != null ? p.key() : c != null ? "custom:" + c.name() : "",
+                    net.rp.rpessentials.module.Modules.undoCount(server),
+                    net.rp.rpessentials.module.Modules.customPresets().stream().map(net.rp.rpessentials.module.Modules.Custom::name).toList());
+        }
+    }
 
     // =========================================================================
     // TRANSFER OBJECT
@@ -44,7 +63,8 @@ public record ConfigFileEntriesPacket(String fileId, List<EntryTransfer> entries
             boolean hasRange,
             double  rangeMin,
             double  rangeMax,
-            boolean isSection
+            boolean isSection,
+            boolean advanced
     ) {
         public ConfigInspector.ValueType type() {
             ConfigInspector.ValueType[] vals = ConfigInspector.ValueType.values();
@@ -66,10 +86,10 @@ public record ConfigFileEntriesPacket(String fileId, List<EntryTransfer> entries
                     (byte) e.type().ordinal(),
                     e.currentValue(), e.defaultValue(),
                     e.hasRange(), e.rangeMin(), e.rangeMax(),
-                    e.isSection()
+                    e.isSection(), e.advanced()
             ));
         }
-        return new ConfigFileEntriesPacket(fileId, transfers);
+        return new ConfigFileEntriesPacket(fileId, transfers, ModuleState.now());
     }
 
     /** Limits comment to 512 chars to avoid excessively large packets. */
@@ -103,10 +123,18 @@ public record ConfigFileEntriesPacket(String fileId, List<EntryTransfer> entries
                         double  rangeMin     = hasRange ? buf.readDouble() : 0;
                         double  rangeMax     = hasRange ? buf.readDouble() : 0;
                         boolean isSection    = buf.readBoolean();
+                        boolean advanced     = buf.readBoolean();
                         entries.add(new EntryTransfer(fullPath, key, comment, typeByte,
-                                current, defVal, hasRange, rangeMin, rangeMax, isSection));
+                                current, defVal, hasRange, rangeMin, rangeMax, isSection, advanced));
                     }
-                    return new ConfigFileEntriesPacket(fileId, entries);
+                    boolean simple = buf.readBoolean();
+                    String preset = buf.readUtf(64);
+                    int undo = buf.readVarInt();
+                    int n = Math.min(buf.readVarInt(), 32);
+                    List<String> customs = new ArrayList<>(n);
+                    for (int i = 0; i < n; i++) customs.add(buf.readUtf(16));
+                    ModuleState modules = new ModuleState(simple, preset, undo, customs);
+                    return new ConfigFileEntriesPacket(fileId, entries, modules);
                 }
 
                 @Override
@@ -126,7 +154,14 @@ public record ConfigFileEntriesPacket(String fileId, List<EntryTransfer> entries
                             buf.writeDouble(e.rangeMax());
                         }
                         buf.writeBoolean(e.isSection());
+                        buf.writeBoolean(e.advanced());
                     }
+                    buf.writeBoolean(packet.modules().simple());
+                    buf.writeUtf(packet.modules().preset(), 64);
+                    buf.writeVarInt(packet.modules().undo());
+                    int n = Math.min(packet.modules().customs().size(), 32);
+                    buf.writeVarInt(n);
+                    for (int i = 0; i < n; i++) buf.writeUtf(packet.modules().customs().get(i), 16);
                 }
             };
 

@@ -3,6 +3,7 @@ package net.rp.rpessentials.api;
 import net.rp.rpessentials.config.Cfg;
 import net.minecraft.server.level.ServerPlayer;
 import net.rp.rpessentials.config.RpEssentialsConfig;
+import net.rp.rpessentials.gameplay.RpEssentialsScheduleManager;
 import net.rp.rpessentials.identity.NicknameManager;
 import net.rp.rpessentials.moderation.MuteManager;
 import net.rp.rpessentials.moderation.PlaytimeManager;
@@ -21,7 +22,9 @@ import java.util.regex.Pattern;
  * {@code %rpessentials:<name>%}. Other mods can add their own with {@link #register}.
  * <p>
  * Built in: nick, name, display (nick or name), role, role_group (LuckPerms group of the role), vanished, vanish_level,
- * professions, professions_ids, profession_count, warns, muted, playtime.
+ * professions, professions_ids, profession_count, warns, muted, playtime, online (players seen online),
+ * and the schedule: server_open, schedule (short status), next_opening, next_closing, until_opening, until_closing,
+ * death_hour, hrp (allowed, tolerated or no).
  */
 public final class RpPlaceholders {
 
@@ -45,6 +48,18 @@ public final class RpPlaceholders {
         register("warns", p -> String.valueOf(WarnManager.countActiveWarns(p.getUUID())));
         register("muted", p -> String.valueOf(MuteManager.isMuted(p.getUUID())));
         register("playtime", p -> PlaytimeManager.format(p, PlaytimeManager.getTotalPlaytimeMs(p.getUUID())));
+        register("online", p -> p.getServer() == null ? "0" : String.valueOf(p.getServer().getPlayerList().getPlayers().stream()
+                .filter(o -> !VanishManager.canHide(VanishManager.Aspect.LIST, p, o.getUUID())).count()));
+        // Schedule
+        register("server_open", p -> String.valueOf(RpEssentialsScheduleManager.isServerOpen()));
+        register("schedule", RpEssentialsScheduleManager::getTimeUntilNextEvent);
+        register("next_opening", RpEssentialsScheduleManager::nextOpening);
+        register("next_closing", RpEssentialsScheduleManager::nextClosing);
+        register("until_opening", RpEssentialsScheduleManager::untilOpening);
+        register("until_closing", RpEssentialsScheduleManager::untilClosing);
+        register("death_hour", p -> String.valueOf(RpEssentialsScheduleManager.isDeathHour()));
+        register("hrp", p -> RpEssentialsScheduleManager.isHrpAllowed() ? "allowed"
+                : RpEssentialsScheduleManager.isHrpTolerated() ? "tolerated" : "no");
     }
 
     private RpPlaceholders() {}

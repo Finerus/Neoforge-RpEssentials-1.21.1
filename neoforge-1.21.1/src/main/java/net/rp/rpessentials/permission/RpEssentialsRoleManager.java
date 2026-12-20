@@ -55,7 +55,7 @@ public class RpEssentialsRoleManager {
             if (id.isEmpty()) continue;
             Set<String> entries = parseEntries(parts.length >= 3 ? parts[2] : "");
             roles.put(id, entries);
-            String normalized = parts[0].trim() + ";" + (parts.length > 1 ? parts[1].trim() : "") + ";" + String.join(",", entries);
+            String normalized = normalizeLine(line);
             if (!normalized.equals(line)) {
                 lines.set(i, normalized);
                 migrated = true;
@@ -67,6 +67,17 @@ public class RpEssentialsRoleManager {
             RpEssentialsConfig.SPEC.save();
             RpEssentials.LOGGER.info("[RoleManager] Role permissions converted to permission nodes.");
         }
+    }
+
+    /**
+     * A role line as it is written back in the file: "id;tag;node,node" (always 3 parts, so "player;player" becomes
+     * "player;player;"). The default values are written like this too, or the Config Manager would always see the
+     * roles as changed (reset button lit after a reset).
+     */
+    public static String normalizeLine(String line) {
+        String[] parts = line.split(";", 3);
+        return parts[0].trim() + ";" + (parts.length > 1 ? parts[1].trim() : "") + ";"
+                + String.join(",", parseEntries(parts.length >= 3 ? parts[2] : ""));
     }
 
     /** "isStaff,rpessentials.warn,-manage.ban" -> normalized entries, unknown ones logged and dropped. */

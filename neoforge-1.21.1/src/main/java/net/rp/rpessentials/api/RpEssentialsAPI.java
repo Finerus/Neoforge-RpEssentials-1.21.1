@@ -46,10 +46,49 @@ public final class RpEssentialsAPI {
     /** Replaces every %rpessentials:...% variable of a text. */
     public static String resolvePlaceholders(ServerPlayer player, String text) { return RpPlaceholders.resolve(player, text); }
 
+    /**
+     * Adds a page to the in-game wiki whose text is in the assets of a mod (call it on both sides, for example in the
+     * common setup): assets/&lt;namespace&gt;/wiki/&lt;language&gt;/&lt;id&gt;.md (format: see the "Writing pages" page
+     * of the wiki). {@code perms}: RpEssentials permission keys (one is enough, empty = everyone); {@code modules}:
+     * RpEssentials module ids (one on is enough, empty = always). To read or write pages on the server: {@link RpWiki}.
+     */
+    public static void registerWikiPage(String namespace, String id, boolean staff, List<String> perms, List<String> modules) {
+        registerWikiPage(namespace, id, staff ? net.rp.rpessentials.wiki.WikiIndex.STAFF : net.rp.rpessentials.wiki.WikiIndex.PLAYERS,
+                perms, modules, "", false);
+    }
+
+    /**
+     * Same, with a section of your own ("players", "staff" or any name), an item icon in the list (id, #tag or
+     * pattern, "" = none) and {@code hidden} (not in the list: opened by a link, a command or {@link RpWiki#open}).
+     */
+    public static void registerWikiPage(String namespace, String id, String section, List<String> perms, List<String> modules,
+                                        String icon, boolean hidden) {
+        net.rp.rpessentials.wiki.WikiIndex.register(namespace, id, section, perms, modules, icon, hidden);
+    }
+
     /** Adds a variable %rpessentials:name% that every RpEssentials-aware mod can use. */
     public static void registerPlaceholder(String name, java.util.function.Function<ServerPlayer, String> value) {
         RpPlaceholders.register(name, value);
     }
+
+    /**
+     * Excludes a player until the next session (kicked if online): they may come back when the server opens again
+     * (schedule module on) or at the next restart (schedule module off). {@code by}: shown in the history.
+     */
+    public static void sessionBan(MinecraftServer server, UUID player, String reason, String by) {
+        String name = net.rp.rpessentials.moderation.ManageService.resolveProfile(server, player).getName();
+        net.rp.rpessentials.moderation.SessionBanManager.ban(player, name, reason == null ? "" : reason, by);
+        ServerPlayer online = server.getPlayerList().getPlayer(player);
+        if (online != null) online.connection.disconnect(net.rp.rpessentials.moderation.SessionBanManager.screen(
+                net.rp.rpessentials.moderation.SessionBanManager.get(player)));
+        net.rp.rpessentials.moderation.HistoryManager.record(player, name, net.rp.rpessentials.moderation.HistoryManager.MANAGE, by,
+                "SESSION_BAN" + (reason == null || reason.isBlank() ? "" : " - " + reason));
+    }
+
+    public static boolean isSessionBanned(UUID player) { return net.rp.rpessentials.moderation.SessionBanManager.isBanned(player); }
+
+    /** Ends an exclusion until the next session; false when the player was not excluded. */
+    public static boolean liftSessionBan(UUID player) { return net.rp.rpessentials.moderation.SessionBanManager.lift(player); }
 
     public static boolean isStaff(ServerPlayer player) { return RpEssentialsPermissions.isStaff(player); }
 

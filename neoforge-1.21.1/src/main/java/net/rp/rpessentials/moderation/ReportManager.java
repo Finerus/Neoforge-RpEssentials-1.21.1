@@ -86,7 +86,7 @@ public final class ReportManager {
     // =========================================================================
     // CONFIG
     // =========================================================================
-    public static boolean enabled() { return Cfg.get(ModerationConfig.ENABLE_REPORTS, true); }
+    public static boolean enabled() { return net.rp.rpessentials.module.RpModule.REPORTS.on() && Cfg.get(ModerationConfig.ENABLE_REPORTS, true); }
 
     private static int cooldownSeconds() { return Cfg.get(ModerationConfig.REPORT_COOLDOWN_SECONDS, 60); }
 

@@ -64,6 +64,8 @@ public class PlayerProfileScreen extends net.rp.rpessentials.client.skin.CanvasS
     private final java.util.Map<java.util.UUID, List<PlayerReportsPacket.View>> reportsCache = new java.util.HashMap<>();
     private final java.util.Set<java.util.UUID> reportsRequested = new java.util.HashSet<>();
     private final java.util.Map<java.util.UUID, Integer> reportCounts = new java.util.HashMap<>();
+    /** Excluded until the next session: uuid → reason. */
+    private final java.util.Map<java.util.UUID, String> sessionBans = new java.util.HashMap<>();
     private boolean reportsEnabled = true;
     private String stateReportNote = "";
     private int pendingDeleteReportId = -1;
@@ -113,6 +115,9 @@ public class PlayerProfileScreen extends net.rp.rpessentials.client.skin.CanvasS
     
 
     private static final String[] TAB_KEYS = { "profile", "stats", "notes", "manage", "history", "reports" };
+
+    /** Module of each tab (index in TAB_KEYS), null for none: the tab is greyed out while it is off on the server. */
+    private static final String[] TAB_MODULES = { null, null, "notes", null, "history", "reports" };
     private static final String[] TAB_COLORS = { "§e", "§a", "§b", "§c", "§d", "§6" };
 
     private static final String[] MANAGE_SECTION_KEYS = {
@@ -120,7 +125,7 @@ public class PlayerProfileScreen extends net.rp.rpessentials.client.skin.CanvasS
             "inventory", "identity", "absence", "reset" };
     private static final ManageService.Action[][] MANAGE_ACTIONS = {
             { ManageService.Action.WHITELIST_ADD, ManageService.Action.WHITELIST_REMOVE },
-            { ManageService.Action.KICK, ManageService.Action.BAN, ManageService.Action.TEMPBAN, ManageService.Action.PARDON },
+            { ManageService.Action.KICK, ManageService.Action.BAN, ManageService.Action.TEMPBAN, ManageService.Action.SESSION_BAN, ManageService.Action.PARDON },
             { ManageService.Action.TP_TO_PLAYER, ManageService.Action.TP_PLAYER_HERE },
             { ManageService.Action.TP_PLAYER_PLATFORM, ManageService.Action.TP_PLAYER_AFK },
             { ManageService.Action.OP, ManageService.Action.DEOP },
@@ -158,9 +163,11 @@ public class PlayerProfileScreen extends net.rp.rpessentials.client.skin.CanvasS
                                List<String> availableProfessionIds,
                                List<String> availableRoles,
                                List<String> availablePlatforms,
-                               java.util.Map<java.util.UUID, Integer> openReports) {
+                               java.util.Map<java.util.UUID, Integer> openReports,
+                               java.util.Map<java.util.UUID, String> sessionBans) {
         super(Component.translatable("rpessentials.gui.player_profile.title"));
         this.reportCounts.putAll(openReports);
+        this.sessionBans.putAll(sessionBans);
         this.players                = players;
         this.availableProfessionIds = availableProfessionIds;
         this.availableRoles         = availableRoles;
@@ -281,6 +288,7 @@ public class PlayerProfileScreen extends net.rp.rpessentials.client.skin.CanvasS
             if (p.isMuted())                badges += " §6[M]";
             int openReports = reportCounts.getOrDefault(p.uuid(), 0);
             if (openReports > 0)            badges += " §6[" + openReports + "R]";
+            if (sessionBans.containsKey(p.uuid())) badges += " §4[" + I18n.get("rpessentials.gui.player_profile.badge.session_ban") + "]";
             if (!badges.isEmpty()) label.append(Component.literal(badges));
 
             ButtonRowList.Row row = new ButtonRowList.Row();
@@ -354,16 +362,19 @@ public class PlayerProfileScreen extends net.rp.rpessentials.client.skin.CanvasS
         if (players.isEmpty()) return;
 
         // ── Onglets ────────────────────────────────────────────────────────
+        if (ModuleLock.off(TAB_MODULES[activeTab])) activeTab = 0;
         int tabW = UiLayout.cellW(formW, TAB_KEYS.length, UiLayout.TAB_GAP);
         for (int i = 0; i < TAB_KEYS.length; i++) {
             final int ti = i;
-            String label = i == activeTab
+            boolean off = ModuleLock.off(TAB_MODULES[i]);
+            String label = off ? "§8" + I18n.get("rpessentials.gui.player_profile.tab." + TAB_KEYS[i])
+                    : i == activeTab
                     ? TAB_COLORS[ti] + "§l" + I18n.get("rpessentials.gui.player_profile.tab." + TAB_KEYS[i])
                     : "§7" + I18n.get("rpessentials.gui.player_profile.tab." + TAB_KEYS[i]);
-            addRenderableWidget(Button.builder(Component.literal(label),
+            addRenderableWidget(ModuleLock.lock(Button.builder(Component.literal(label),
                             btn -> { activeTab = ti; pendingDeleteNoteId = -1; pendingDeleteReportId = -1; rebuild(); })
                     .pos(UiLayout.cellX(formX, formW, TAB_KEYS.length, UiLayout.TAB_GAP, i), PANEL_TOP + 18)
-                    .size(tabW, 16).build(SkinnedButton.tab(ti == activeTab, TAB_KEYS[ti])));
+                    .size(tabW, 16).build(SkinnedButton.tab(ti == activeTab, TAB_KEYS[ti])), TAB_MODULES[i]));
         }
 
         int contentY = PANEL_TOP + 36;
@@ -390,7 +401,7 @@ public class PlayerProfileScreen extends net.rp.rpessentials.client.skin.CanvasS
             // Character sheet (staff only, prepared profiles included): opens its own screen.
             int sheetX = formX + 150 + UiLayout.GAP;
             int sheetW = Math.min(130, closeButtonX() - UiLayout.GAP - sheetX);
-            if (sheetW >= 40) {
+            if (sheetW >= 40 && net.rp.rpessentials.client.ClientFeatures.moduleOn("characterSheets")) {
                 OpenPlayerProfileGuiPacket.PlayerData sel = selectedData();
                 addRenderableWidget(Button.builder(
                                 Component.literal(UiLayout.fit(this.font,
@@ -468,9 +479,13 @@ public class PlayerProfileScreen extends net.rp.rpessentials.client.skin.CanvasS
     // =========================================================================
     // ONGLET PROFIL
     // =========================================================================
+    /** Nicknames module on: the nickname field and its colors are shown. */
+    private static boolean nickShown() { return net.rp.rpessentials.client.ClientFeatures.moduleOn("nicknames"); }
+
     private void buildProfileTab(int formX, int formW, int y) {
 
         // --- Nickname ---
+        if (nickShown()) {
         int nickBoxY = y + 16;
         int nickBoxW = Math.min(formW - 4, 200);
         EditBox nickBox = new SkinnedEditBox(this.font, formX, nickBoxY, nickBoxW, 18,
@@ -515,6 +530,7 @@ public class PlayerProfileScreen extends net.rp.rpessentials.client.skin.CanvasS
         ColorPalette.addButtons(this::addRenderableWidget, pal, formX, y,
                 ci -> { stateNickColorIndex = ci; rebuild(); }, this);
         y += pal.height() + 8;
+        }
 
         // --- Role ---
         y += 12;
@@ -851,14 +867,15 @@ public class PlayerProfileScreen extends net.rp.rpessentials.client.skin.CanvasS
 
         for (int s = 0; s < MANAGE_ACTIONS.length; s++) {
             String sectionColor = MANAGE_SECTION_KEYS[s].equals("reset") ? "§c" : "§e";
-            ButtonRowList.Row row = new ButtonRowList.Row()
-                    .text(sectionColor + I18n.get("rpessentials.gui.player_profile.manage.section." + MANAGE_SECTION_KEYS[s]), 0, 0);
-            // Profession system turned off: no "clear professions" action.
+            // Profession system turned off: no "clear professions" action (a module off: greyed out below).
             ManageService.Action[] acts = java.util.Arrays.stream(MANAGE_ACTIONS[s])
                     .filter(x -> x != ManageService.Action.CLEAR_PROFESSION
                             || net.rp.rpessentials.client.ClientFeatures.professionsEnabled())
                     .toArray(ManageService.Action[]::new);
             int n = acts.length;
+            if (n == 0) continue;
+            ButtonRowList.Row row = new ButtonRowList.Row()
+                    .text(sectionColor + I18n.get("rpessentials.gui.player_profile.manage.section." + MANAGE_SECTION_KEYS[s]), 0, 0);
             for (int c = 0; c < n; c++) {
                 final ManageService.Action a = acts[c];
                 boolean reset = a == ManageService.Action.RESET_ALL;
@@ -872,7 +889,9 @@ public class PlayerProfileScreen extends net.rp.rpessentials.client.skin.CanvasS
                                 })
                         // One fixed-size texture per row width: button_manage_action_<buttons in the row>.png (1 to 4).
                         .size(UiLayout.cellW(rowW, n, gap), 16).build(SkinnedButton.named("manage_action_" + n));
-                if (!net.rp.rpessentials.client.ClientPerms.has(net.rp.rpessentials.permission.RpPerm.manage(a))) {
+                if (a.module() != null && ModuleLock.off(a.module().id())) {
+                    ModuleLock.lock(b, a.module().id());
+                } else if (!net.rp.rpessentials.client.ClientPerms.has(net.rp.rpessentials.permission.RpPerm.manage(a))) {
                     b.active = false;
                     b.setTooltip(Tooltip.create(Component.translatable(
                             "rpessentials.gui.player_profile.manage.no_permission_tooltip",
@@ -970,7 +989,8 @@ public class PlayerProfileScreen extends net.rp.rpessentials.client.skin.CanvasS
             cy += 24;
         }
 
-        if (a == ManageService.Action.KICK || a == ManageService.Action.BAN || a == ManageService.Action.TEMPBAN || a == ManageService.Action.ABSENCE_ADD) {
+        if (a == ManageService.Action.KICK || a == ManageService.Action.BAN || a == ManageService.Action.TEMPBAN
+                || a == ManageService.Action.SESSION_BAN || a == ManageService.Action.ABSENCE_ADD) {
             EditBox reason = new SkinnedEditBox(this.font, formX, cy, boxW, 18, Component.translatable("rpessentials.gui.field.reason")).skin("manage_reason");
             reason.setHint(Component.translatable("rpessentials.gui.player_profile.manage.reason_hint"));
             reason.setMaxLength(200);
@@ -1134,14 +1154,16 @@ public class PlayerProfileScreen extends net.rp.rpessentials.client.skin.CanvasS
 
     private void renderProfileTab(GuiGraphics g, int formX, int formW, int y,
                                   OpenPlayerProfileGuiPacket.PlayerData sel) {
-        String nickLabel = I18n.get("rpessentials.gui.player_profile.nick_label_draw");
-        g.drawString(this.font, nickLabel, formX, y + 6, 0x888888, net.rp.rpessentials.client.skin.GuiSkin.textShadow());
-        ColorPalette.drawPreview(g, this.font, nickLabel, stateNick, stateNickColorIndex, formX, y + 6);
-        y += 44;
+        if (nickShown()) {
+            String nickLabel = I18n.get("rpessentials.gui.player_profile.nick_label_draw");
+            g.drawString(this.font, nickLabel, formX, y + 6, 0x888888, net.rp.rpessentials.client.skin.GuiSkin.textShadow());
+            ColorPalette.drawPreview(g, this.font, nickLabel, stateNick, stateNickColorIndex, formX, y + 6);
+            y += 44;
 
-        ColorPalette.Dims pal = ColorPalette.dims(this.width - formX - MARGIN * 2, this.height);
-        ColorPalette.drawSelection(g, pal, formX, y, stateNickColorIndex);
-        y += pal.height() + 8;
+            ColorPalette.Dims pal = ColorPalette.dims(this.width - formX - MARGIN * 2, this.height);
+            ColorPalette.drawSelection(g, pal, formX, y, stateNickColorIndex);
+            y += pal.height() + 8;
+        }
 
         g.drawString(this.font,
                 I18n.get("rpessentials.gui.player_profile.role_label_draw"),
@@ -1231,16 +1253,24 @@ public class PlayerProfileScreen extends net.rp.rpessentials.client.skin.CanvasS
     private List<String> statsLines(OpenPlayerProfileGuiPacket.PlayerData sel) {
         List<String> lines = new ArrayList<>();
         String warnColor = sel.activeWarnCount() == 0 ? "§a" : sel.activeWarnCount() >= 3 ? "§c" : "§e";
-        lines.add("§7" + I18n.get("rpessentials.gui.player_profile.stats.warns") + warnColor + sel.activeWarnCount());
-        lines.add("§7" + I18n.get("rpessentials.gui.player_profile.stats.muted") + (sel.isMuted()
-                ? I18n.get("rpessentials.gui.player_profile.stats.muted_yes") + " §8(" + sel.muteExpiry() + ")"
-                : I18n.get("rpessentials.gui.player_profile.stats.muted_no")));
+        if (net.rp.rpessentials.client.ClientFeatures.moduleOn("warns"))
+            lines.add("§7" + I18n.get("rpessentials.gui.player_profile.stats.warns") + warnColor + sel.activeWarnCount());
+        if (net.rp.rpessentials.client.ClientFeatures.moduleOn("mutes"))
+            lines.add("§7" + I18n.get("rpessentials.gui.player_profile.stats.muted") + (sel.isMuted()
+                    ? I18n.get("rpessentials.gui.player_profile.stats.muted_yes") + " §8(" + sel.muteExpiry() + ")"
+                    : I18n.get("rpessentials.gui.player_profile.stats.muted_no")));
+        if (sessionBans.containsKey(sel.uuid())) {
+            String reason = sessionBans.get(sel.uuid());
+            lines.add("§7" + I18n.get("rpessentials.gui.player_profile.stats.session_ban") + "§c"
+                    + I18n.get("rpessentials.gui.player_profile.stats.session_ban_yes") + (reason.isBlank() ? "" : " §8(" + reason + ")"));
+        }
         lines.add("§7" + I18n.get("rpessentials.gui.player_profile.stats.playtime") + "§f" + formatPlaytime(sel.playtimeMs()));
         if (sel.isOnline() && sel.sessionMs() > 60_000L)
             lines.add("§7" + I18n.get("rpessentials.gui.player_profile.stats.session") + "§b" + formatPlaytime(sel.sessionMs()));
-        lines.add("§7" + I18n.get("rpessentials.gui.player_profile.stats.notes") + (sel.noteCount() == 0
-                ? I18n.get("rpessentials.gui.player_profile.stats.notes_none")
-                : "§e" + I18n.get("rpessentials.gui.player_profile.stats.notes_count", sel.noteCount())));
+        if (net.rp.rpessentials.client.ClientFeatures.moduleOn("notes"))
+            lines.add("§7" + I18n.get("rpessentials.gui.player_profile.stats.notes") + (sel.noteCount() == 0
+                    ? I18n.get("rpessentials.gui.player_profile.stats.notes_none")
+                    : "§e" + I18n.get("rpessentials.gui.player_profile.stats.notes_count", sel.noteCount())));
         List<String> lics = sel.currentLicenses();
         if (net.rp.rpessentials.client.ClientFeatures.professionsEnabled()) {
             lines.add("§7" + I18n.get("rpessentials.gui.player_profile.stats.licenses") + (lics.isEmpty()

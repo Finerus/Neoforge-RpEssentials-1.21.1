@@ -191,6 +191,10 @@ public class ChatConfig {
         BUILDER.pop();
 
         SPEC = BUILDER.build();
+        // Hidden in the Simple display mode (Config Manager) while they have their default value.
+        ConfigAccess.advanced(PLAYER_NAME_FORMAT, GLOBAL_CHAT_FORMAT, CHAT_MESSAGE_COLOR, TIMESTAMP_FORMAT,
+                LOG_PRIVATE_MESSAGES, SHOW_REAL_NAME_IN_CHAT, ENABLE_PROXIMITY_SPY, PROXIMITY_CHAT_BYPASS_PREFIX, PROXIMITY_CHAT_FORMAT,
+                CHAT_MESSAGE_FORMAT, PLAYER_CHAT_CODES, ENABLE_PM_SPY);
 
         ConfigAccess.node(net.rp.rpessentials.permission.RpPerm.STAFF_PROXIMITYSPY, ENABLE_PROXIMITY_SPY);
     }

@@ -61,7 +61,7 @@ public record PlayerNoteActionPacket(
     public static void handleOnServer(PlayerNoteActionPacket packet, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
             if (!(ctx.player() instanceof ServerPlayer staff)) return;
-            if (!RpPerms.has(staff, RpPerm.NOTE)) return;
+            if (!RpPerms.has(staff, RpPerm.NOTE) || !net.rp.rpessentials.module.RpModule.NOTES.on()) return;
             apply(packet, staff);
             // Done or refused (note limit, note already deleted...): the GUI shows what is really stored.
             net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(staff, PlayerNotesPacket.of(packet.targetUuid()));

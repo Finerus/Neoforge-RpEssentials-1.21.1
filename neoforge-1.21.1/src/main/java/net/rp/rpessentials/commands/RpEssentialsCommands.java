@@ -49,6 +49,7 @@ public class RpEssentialsCommands {
                 .requires(src -> built[0] == null || built[0].getChildren().stream().anyMatch(c -> c.canUse(src)));
 
         root.then(RpConfigCommands.build());
+        root.then(RpSetupCommands.build());
         root.then(RpStaffCommands.build());
         root.then(RpBlurTabCommands.build());
         root.then(RpLicenseCommands.build());
@@ -71,6 +72,7 @@ public class RpEssentialsCommands {
         root.then(RpZoneCommands.build());
         root.then(RpReportCommands.buildReports());
         root.then(RpDiscordCommands.build());
+        root.then(RpWikiCommands.build());
 
         built[0] = dispatcher.register(root);
 

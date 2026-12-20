@@ -20,6 +20,7 @@ public class ClientEventHandler {
         ClientNametagConfig.reset();
         ClientPerms.clear();
         ClientFeatures.reset();
+        WikiClientData.reset();
         ClientProfessionRestrictions.clear();
         ProfessionRestrictionEventHandler.clearTooltipCache();
         ClientTooltipRestrictions.clear();

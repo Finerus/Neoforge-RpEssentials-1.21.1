@@ -327,12 +327,12 @@ public class ModerationConfig {
         VANISH_FAKE_MESSAGES = BUILDER
                 .comment("If true, players who cannot see a vanished player get a fake leave message when they vanish",
                         "and a fake join message when they reappear.")
-                .define("fakeJoinLeaveMessages", false);
+                .define("fakeJoinLeaveMessages", true);
 
         VANISH_FAKE_MARK = BUILDER
                 .comment("Suffix added to the fake message for the vanished player and for the players who can see",
                         "them, so they know it is fake. Supports & and § color codes.")
-                .define("fakeMessageMark", " &8[fake, vanish]");
+                .define("fakeMessageMark", " &8&o[fake, vanish]");
 
         BUILDER.push("Tab List");
 
@@ -412,7 +412,7 @@ public class ModerationConfig {
                 .defineInRange("reportCooldownSeconds", 60, 0, 86400);
         REPORT_MAX_OPEN_PER_PLAYER = BUILDER
                 .comment("Maximum reports a player can have waiting for the staff at the same time. 0 = no limit.")
-                .defineInRange("reportMaxOpenPerPlayer", 3, 0, 100);
+                .defineInRange("reportMaxOpenPerPlayer", 10, 0, 100);
         REPORT_REASON_MAX_LENGTH = BUILDER
                 .comment("Maximum length of the reason, longer text is cut.")
                 .defineInRange("reportReasonMaxLength", 200, 10, 1000);
@@ -425,6 +425,16 @@ public class ModerationConfig {
         BUILDER.pop();
 
         SPEC = BUILDER.build();
+        // Hidden in the Simple display mode (Config Manager) while they have their default value.
+        ConfigAccess.advanced(LOG_TO_STAFF, LOG_TO_CONSOLE, NOTIFY_TARGET, LAST_CONNECTION_TRACK_LOGOUT, LAST_CONNECTION_DATE_FORMAT,
+                WARN_NOTIFY_ON_JOIN, WARN_JOIN_MESSAGE, WARN_MAX_TEMP_DAYS, WARN_AUTO_PURGE_EXPIRED, HISTORY_RETENTION,
+                HISTORY_MAX_PER_PLAYER, WARN_ADDED_BROADCAST_FORMAT, WARN_REMOVED_BROADCAST_FORMAT, NOTE_MAX_PER_PLAYER,
+                REPORT_COOLDOWN_SECONDS, REPORT_MAX_OPEN_PER_PLAYER, REPORT_REASON_MAX_LENGTH, REPORT_NOTIFY_ON_JOIN,
+                REPORT_CLOSED_RETENTION_DAYS, DEATH_HISTORY_MAX_DAYS, AUTO_UNWHITELIST_EXTRA_COMMANDS,
+                VANISH_DEFAULT_LEVEL, VANISH_PERSIST, VANISH_NOTIFY_STAFF, VANISH_LOGIN_REMINDER, VANISH_INVULNERABLE,
+                VANISH_FAKE_MESSAGES, VANISH_FAKE_MARK, VANISH_TAB_MODE, VANISH_TAB_MARKER_ENABLED, VANISH_TAB_MARKER,
+                VH_WORLD, VH_LIST, VH_SELECTORS, VH_JOIN_VANILLA, VH_JOIN_CUSTOM, VH_DEATH, VH_ADVANCEMENTS, VH_NOISE,
+                VH_GAME_EVENTS, VH_CONTAINERS, VH_NAMETAG, VH_GUI, VH_PING, VH_MOBS, VH_PICKUP, VH_TRIGGERS);
 
         // Commands run with OP level 4.
         ConfigAccess.sensitive(AUTO_UNWHITELIST_EXTRA_COMMANDS);

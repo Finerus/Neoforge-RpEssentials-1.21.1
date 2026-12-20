@@ -141,7 +141,11 @@ public final class RpPerm {
     // ── Administration ───────────────────────────────────────────────────────
     public static final RpPerm CONFIG = op("config.manage", Category.ADMIN, 2);
     public static final RpPerm CONFIG_GUI = staff("config.gui", Category.ADMIN);
+    /** Write, change and delete the pages of the wiki of the server from the game (config/rpessentials/wiki/). */
+    public static final RpPerm WIKI_EDIT = op("wiki.edit", Category.ADMIN, 2);
     public static final RpPerm CONFIG_SENSITIVE = op("config.sensitive", Category.ADMIN, SENSITIVE);
+    /** Turn the modules on and off, apply a preset (/rpessentials setup, rpessentials-modules.toml). */
+    public static final RpPerm CONFIG_MODULES = op("config.modules", Category.ADMIN, 3);
     public static final RpPerm BLURTAB = op("config.blurtab", Category.ADMIN, 2);
     public static final RpPerm ROLES_SET = op("roles.set", Category.ADMIN, 3);
     public static final RpPerm ROLES_MANAGE = op("roles.manage", Category.ADMIN, SENSITIVE);

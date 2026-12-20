@@ -114,10 +114,10 @@ public final class RpPerms {
         };
     }
 
-    /** /rpessentials manage: at least one manage action allowed. */
+    /** /rpessentials manage: at least one manage action allowed (and not in a module that is off). */
     public static boolean anyManage(CommandSourceStack src) {
         for (net.rp.rpessentials.moderation.ManageService.Action a : net.rp.rpessentials.moderation.ManageService.Action.values()) {
-            if (has(src, RpPerm.manage(a))) return true;
+            if (a.available() && has(src, RpPerm.manage(a))) return true;
         }
         return false;
     }

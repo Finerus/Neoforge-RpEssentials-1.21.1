@@ -221,7 +221,33 @@ public class RpEssentialsScheduleManager {
     }
 
     private static boolean scheduleOn() {
-        return Cfg.ready(ScheduleConfig.SPEC) && ScheduleConfig.ENABLE_SCHEDULE.get();
+        return net.rp.rpessentials.module.RpModule.SCHEDULE.on() && Cfg.ready(ScheduleConfig.SPEC) && ScheduleConfig.ENABLE_SCHEDULE.get();
+    }
+
+    /**
+     * True when the server can be closed (opening hours on, or a forced state): a session then runs from an opening to
+     * the next closing. False when it is always open, so a session is the time between two starts.
+     */
+    public static boolean hasSessions() {
+        return scheduleOn() || (net.rp.rpessentials.module.RpModule.SCHEDULE.on() && Cfg.ready(ScheduleConfig.SPEC)
+                && getForceState() != ServerScheduleEvent.ForceState.NONE);
+    }
+
+    /**
+     * True when the opening hours closed the server (open, then closed) between the two times, looked at every 5 minutes;
+     * more than 8 days apart always counts. For a server that was stopped: did a session end while it was off?
+     */
+    public static boolean sessionEndedBetween(LocalDateTime from, LocalDateTime to) {
+        if (!scheduleOn() || !from.isBefore(to)) return false;
+        if (java.time.Duration.between(from, to).toDays() > 8) return true;
+        boolean wasOpen = clock.active(from) != null;
+        for (LocalDateTime t = from.plusMinutes(5); ; t = t.plusMinutes(5)) {
+            if (t.isAfter(to)) t = to;
+            boolean open = clock.active(t) != null;
+            if (wasOpen && !open) return true;
+            wasOpen = open;
+            if (t.equals(to)) return false;
+        }
     }
 
     /** True when the schedule alone (no forced state) has the server open at this time. */
@@ -231,7 +257,7 @@ public class RpEssentialsScheduleManager {
 
     /** True when the server is open now: forced state, else schedule. */
     public static boolean isServerOpen() {
-        if (!Cfg.ready(ScheduleConfig.SPEC)) return true;
+        if (!net.rp.rpessentials.module.RpModule.SCHEDULE.on() || !Cfg.ready(ScheduleConfig.SPEC)) return true;
         return switch (getForceState()) {
             case FORCE_OPEN -> true;
             case FORCE_CLOSED -> false;
@@ -273,6 +299,43 @@ public class RpEssentialsScheduleManager {
         if (!scheduleOn()) return null;
         ScheduleClock.Session s = clock.active(from);
         return s != null ? s.end() : null;
+    }
+
+    // ── Values for the text variables (RpPlaceholders) ───────────────────────
+
+    private static boolean scheduleActive() {
+        return net.rp.rpessentials.module.RpModule.SCHEDULE.on() && Cfg.ready(ScheduleConfig.SPEC);
+    }
+
+    /** "18:00" (today) or "Monday 18:00": next opening while closed, "" while open or when none is planned. */
+    public static String nextOpening(ServerPlayer v) {
+        if (!scheduleActive() || isServerOpen()) return "";
+        return when(v, reopening());
+    }
+
+    /** Next closing while open, "" while closed or when none is planned. */
+    public static String nextClosing(ServerPlayer v) {
+        if (!scheduleActive() || !isServerOpen()) return "";
+        return when(v, closing());
+    }
+
+    /** "2h 15min" until the next opening, "" while open. */
+    public static String untilOpening(ServerPlayer v) {
+        if (!scheduleActive() || isServerOpen()) return "";
+        LocalDateTime t = reopening();
+        return t == null ? "" : in(v, t);
+    }
+
+    /** "2h 15min" until the next closing, "" while closed. */
+    public static String untilClosing(ServerPlayer v) {
+        if (!scheduleActive() || !isServerOpen()) return "";
+        LocalDateTime t = closing();
+        return t == null ? "" : in(v, t);
+    }
+
+    private static String when(ServerPlayer v, LocalDateTime t) {
+        if (t == null) return "";
+        return t.toLocalDate().equals(today()) ? t.format(FMT) : getDayName(v, t.getDayOfWeek()) + " " + t.format(FMT);
     }
 
     /** "2h 15min" until then, in the viewer's language (null = server language). */
@@ -395,7 +458,7 @@ public class RpEssentialsScheduleManager {
     // =========================================================================
     public static boolean isDeathHour() {
         if (Cfg.ready(ScheduleConfig.SPEC)) {
-            if (!ScheduleConfig.DEATH_HOURS_ENABLED.get()) return false;
+            if (!net.rp.rpessentials.module.RpModule.DEATH_HOURS.on() || !ScheduleConfig.DEATH_HOURS_ENABLED.get()) return false;
             LocalTime now = nowTime();
             for (String slot : ScheduleConfig.DEATH_HOURS_SLOTS.get())
                 if (isInSlot(now, slot)) return true;
@@ -405,7 +468,7 @@ public class RpEssentialsScheduleManager {
 
     public static boolean isHrpTolerated() {
         if (Cfg.ready(ScheduleConfig.SPEC)) {
-            if (!ScheduleConfig.ENABLE_HRP_HOURS.get()) return false;
+            if (!net.rp.rpessentials.module.RpModule.HRP_HOURS.on() || !ScheduleConfig.ENABLE_HRP_HOURS.get()) return false;
             LocalTime now = nowTime();
             for (String slot : ScheduleConfig.HRP_TOLERATED_SLOTS.get())
                 if (isInSlot(now, slot)) return true;
@@ -415,7 +478,7 @@ public class RpEssentialsScheduleManager {
 
     public static boolean isHrpAllowed() {
         if (Cfg.ready(ScheduleConfig.SPEC)) {
-            if (!ScheduleConfig.ENABLE_HRP_HOURS.get()) return false;
+            if (!net.rp.rpessentials.module.RpModule.HRP_HOURS.on() || !ScheduleConfig.ENABLE_HRP_HOURS.get()) return false;
             LocalTime now = nowTime();
             for (String slot : ScheduleConfig.HRP_ALLOWED_SLOTS.get())
                 if (isInSlot(now, slot)) return true;
@@ -676,7 +739,7 @@ public class RpEssentialsScheduleManager {
     // =========================================================================
     public static void tickDeathHoursNotifications(MinecraftServer server, LocalTime now) {
         if (Cfg.ready(ScheduleConfig.SPEC)) {
-            if (!ScheduleConfig.DEATH_HOURS_ENABLED.get()) return;
+            if (!net.rp.rpessentials.module.RpModule.DEATH_HOURS.on() || !ScheduleConfig.DEATH_HOURS_ENABLED.get()) return;
         } else { return; }
 
         boolean active = isDeathHour();
@@ -704,7 +767,7 @@ public class RpEssentialsScheduleManager {
 
     public static void tickHrpNotifications(MinecraftServer server, LocalTime now) {
         if (Cfg.ready(ScheduleConfig.SPEC)) {
-            if (!ScheduleConfig.ENABLE_HRP_HOURS.get()) return;
+            if (!net.rp.rpessentials.module.RpModule.HRP_HOURS.on() || !ScheduleConfig.ENABLE_HRP_HOURS.get()) return;
         } else { return; }
 
         boolean allowed   = isHrpAllowed();

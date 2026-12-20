@@ -72,6 +72,20 @@ public class RpEssentialsRpCommands {
                 .requires(RpPerms.cmd(RpPerm.PLAYER_RP))
                 .executes(RpEssentialsRpCommands::executeAfk));
 
+        // /rp wiki [page] [heading]: the in-game wiki (screen of the client), for everyone.
+        rpRoot.then(Commands.literal("wiki")
+                .requires(net.rp.rpessentials.module.Modules::wikiAllowed)
+                .executes(ctx -> openWiki(ctx.getSource(), ""))
+                .then(Commands.argument("page", com.mojang.brigadier.arguments.StringArgumentType.word())
+                        .suggests((ctx, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
+                                net.rp.rpessentials.wiki.WikiServer.pages().stream().filter(p -> !p.hidden()).map(net.rp.rpessentials.wiki.WikiIndex.Page::id), b))
+                        .executes(ctx -> openWiki(ctx.getSource(), com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "page")))
+                        .then(Commands.argument("heading", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
+                                .suggests(RpWikiCommands::suggestHeadings)
+                                .executes(ctx -> openWiki(ctx.getSource(), RpWikiCommands.target(
+                                        com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "page"),
+                                        com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "heading")))))));
+
         rpRoot.then(Commands.literal("help")
                 .executes(ctx -> {
                     boolean isStaff = RpEssentialsPermissions.isStaff(ctx.getSource().getPlayer());
@@ -240,7 +254,7 @@ public class RpEssentialsRpCommands {
     // /rp spawn
     // =========================================================================
     private static boolean spawnEnabled() {
-        return Cfg.get(RpConfig.ENABLE_SPAWN_COMMAND, false);
+        return net.rp.rpessentials.module.RpModule.SPAWN.on() && Cfg.get(RpConfig.ENABLE_SPAWN_COMMAND, false);
     }
 
     private static int executeSpawn(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
@@ -559,7 +573,7 @@ public class RpEssentialsRpCommands {
     // UTILITAIRES
     // =========================================================================
     private static boolean isSelfNickEnabled() {
-        return Cfg.get(RpConfig.ENABLE_SELF_NICK, false);
+        return net.rp.rpessentials.module.RpModule.SELF_NICK.on() && Cfg.get(RpConfig.ENABLE_SELF_NICK, false);
     }
 
     private static void playAnnonceSound(ServerPlayer player, String soundId) {
@@ -580,5 +594,15 @@ public class RpEssentialsRpCommands {
         } catch (Exception e) {
             RpEssentials.LOGGER.warn("[RP] Could not play sound '{}': {}", soundId, e.getMessage());
         }
+    }
+
+    private static int openWiki(net.minecraft.commands.CommandSourceStack src, String page) {
+        net.minecraft.server.level.ServerPlayer p = src.getPlayer();
+        if (p == null) {
+            src.sendFailure(net.minecraft.network.chat.Component.translatable("rpessentials.wiki.players_only"));
+            return 0;
+        }
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, new net.rp.rpessentials.network.OpenWikiPacket(page));
+        return 1;
     }
 }

@@ -11,7 +11,7 @@ public class ProfessionConfig {
 
     /** True when the profession system is on (true while the config is not loaded yet). */
     public static boolean enabled() {
-        return Cfg.get(ENABLE_PROFESSION_SYSTEM, true);
+        return net.rp.rpessentials.module.RpModule.PROFESSIONS.on() && Cfg.get(ENABLE_PROFESSION_SYSTEM, true);
     }
     public static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
     public static final ModConfigSpec SPEC;
@@ -415,6 +415,9 @@ public class ProfessionConfig {
         BUILDER.pop();
 
         SPEC = BUILDER.build();
+        // Hidden in the Simple display mode (Config Manager) while they have their default value.
+        ConfigAccess.advanced(MSG_CRAFT_BLOCKED, MSG_BLOCK_BREAK_BLOCKED, MSG_ITEM_USE_BLOCKED, MSG_EQUIPMENT_BLOCKED,
+                MSG_CONTAINER_OPEN_BLOCKED, LICENSE_ID_DISPLAY);
 
         ConfigAccess.file(net.rp.rpessentials.permission.RpPerm.PROFESSIONS_EDIT, SPEC);
     }

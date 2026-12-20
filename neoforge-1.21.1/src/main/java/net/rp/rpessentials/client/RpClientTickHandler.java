@@ -43,6 +43,13 @@ public class RpClientTickHandler {
 
         if (mc.player == null || mc.screen != null) return;
 
+        // The wiki needs nothing from the server: opened here.
+        while (RpKeyBindings.OPEN_WIKI != null && RpKeyBindings.OPEN_WIKI.consumeClick()) {
+            if (net.rp.rpessentials.client.gui.WikiScreen.allowed()) mc.setScreen(new net.rp.rpessentials.client.gui.WikiScreen(null, null));
+            else mc.player.displayClientMessage(net.minecraft.network.chat.Component.translatable("rpessentials.wiki.unavailable")
+                    .withStyle(net.minecraft.ChatFormatting.GRAY), true);
+        }
+
         while (RpKeyBindings.OPEN_PROFESSION_GUI != null
                 && RpKeyBindings.OPEN_PROFESSION_GUI.consumeClick()) {
             PacketDistributor.sendToServer(
@@ -60,7 +67,7 @@ public class RpClientTickHandler {
         while (RpKeyBindings.OPEN_DICE_GUI != null
                 && RpKeyBindings.OPEN_DICE_GUI.consumeClick()) {
             if (Cfg.ready(RpConfig.SPEC)) {
-                if (net.rp.rpessentials.config.RpConfig.ENABLE_DICE_SYSTEM.get()) {
+                if (net.rp.rpessentials.client.ClientFeatures.moduleOn("dice") && net.rp.rpessentials.config.RpConfig.ENABLE_DICE_SYSTEM.get()) {
                     mc.setScreen(new net.rp.rpessentials.client.gui.DiceSelectionScreen());
                 }
             }

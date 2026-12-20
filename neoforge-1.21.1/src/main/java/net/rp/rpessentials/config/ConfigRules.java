@@ -22,7 +22,8 @@ import java.util.regex.Pattern;
  *   <li>staff are told in the chat when they join and after a reload, and the server log lists it
  *       ({@link #problems}, also in /rpessentials config validate).</li>
  * </ul>
- * Rules are found by the option path ("Section.option"), on the server and on the client.
+ * Rules belong to their option, not to its path: another file (an add-on) may use the same path
+ * ("Display.displayMode") with other words. On the server and on the client.
  */
 public final class ConfigRules {
 
@@ -35,7 +36,9 @@ public final class ConfigRules {
     /** A wrong value found in a loaded file. */
     public record Problem(String path, String value, String expected, String defaultValue) {}
 
-    private static final Map<String, Rule> RULES = new ConcurrentHashMap<>();
+    /** Identity map: two files may have an option at the same path. */
+    private static final Map<ModConfigSpec.ConfigValue<?>, Rule> RULES =
+            java.util.Collections.synchronizedMap(new java.util.IdentityHashMap<>());
 
     private ConfigRules() {}
 
@@ -57,37 +60,48 @@ public final class ConfigRules {
 
     private static ModConfigSpec.ConfigValue<String> add(ModConfigSpec.ConfigValue<String> option,
                                                          Predicate<String> test, String expected) {
-        RULES.put(String.join(".", option.getPath()), new Rule(option, test, expected));
+        RULES.put(option, new Rule(option, test, expected));
         return option;
     }
 
     /** The rule of an option, or null when it accepts any value. */
-    public static Rule rule(String path) {
-        return path == null ? null : RULES.get(path);
+    public static Rule rule(ModConfigSpec.ConfigValue<?> option) {
+        return option == null ? null : RULES.get(option);
+    }
+
+    /** The rule of the option at {@code path} in the config file {@code fileId} (Config Manager id), or null. */
+    public static Rule rule(String fileId, String path) {
+        return rule(ConfigInspector.option(fileId, path));
     }
 
     /** What the option expects when {@code value} is wrong, null when the value is fine (or there is no rule). */
-    public static String problem(String path, String value) {
-        Rule r = rule(path);
+    public static String problem(ModConfigSpec.ConfigValue<?> option, String value) {
+        Rule r = rule(option);
         if (r == null || value == null) return null;
         return r.test().test(value) ? null : r.expected();
+    }
+
+    /** Same, for the option at {@code path} in the config file {@code fileId}. */
+    public static String problem(String fileId, String path, String value) {
+        return problem(ConfigInspector.option(fileId, path), value);
     }
 
     /** Value of the option, or its default while the file holds a wrong value (or is not loaded). */
     public static String value(ModConfigSpec.ConfigValue<String> option) {
         String v = Cfg.get(option, option.getDefault());
-        Rule r = RULES.get(String.join(".", option.getPath()));
+        Rule r = RULES.get(option);
         return r == null || r.test().test(v) ? v : option.getDefault();
     }
 
     /** Wrong values in the loaded files. */
     public static List<Problem> problems() {
         List<Problem> out = new ArrayList<>();
-        for (Map.Entry<String, Rule> e : RULES.entrySet()) {
-            Rule r = e.getValue();
+        List<Rule> rules;
+        synchronized (RULES) { rules = new ArrayList<>(RULES.values()); }
+        for (Rule r : rules) {
             String v;
             try { v = r.option().get(); } catch (IllegalStateException | NullPointerException notLoaded) { continue; }
-            if (!r.test().test(v)) out.add(new Problem(e.getKey(), v, r.expected(), r.option().getDefault()));
+            if (!r.test().test(v)) out.add(new Problem(String.join(".", r.option().getPath()), v, r.expected(), r.option().getDefault()));
         }
         out.sort(java.util.Comparator.comparing(Problem::path));
         return out;

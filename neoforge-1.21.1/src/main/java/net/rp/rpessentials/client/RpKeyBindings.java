@@ -18,6 +18,7 @@ public class RpKeyBindings {
     public static KeyMapping OPEN_PLAYER_PROFILE_GUI;
     public static KeyMapping OPEN_CONFIG_MANAGER_GUI;
     public static KeyMapping OPEN_DICE_GUI;
+    public static KeyMapping OPEN_WIKI;
     /** Inside an RpEssentials screen: writes the texture templates of that screen (see GuiTemplateExporter). */
     public static KeyMapping EXPORT_GUI_TEMPLATES;
 
@@ -52,6 +53,13 @@ public class RpKeyBindings {
                 CATEGORY
         );
 
+        OPEN_WIKI = new KeyMapping(
+                "key.rpessentials.open_wiki",
+                InputConstants.Type.KEYSYM,
+                InputConstants.UNKNOWN.getValue(),
+                CATEGORY
+        );
+
         EXPORT_GUI_TEMPLATES = new KeyMapping(
                 "key.rpessentials.export_gui_templates",
                 InputConstants.Type.KEYSYM,
@@ -63,6 +71,7 @@ public class RpKeyBindings {
         event.register(OPEN_PLAYER_PROFILE_GUI);
         event.register(OPEN_CONFIG_MANAGER_GUI);
         event.register(OPEN_DICE_GUI);
+        event.register(OPEN_WIKI);
         // Texture tool: only in the development environment or with -Drpessentials.guiExport=true.
         if (net.rp.rpessentials.client.skin.GuiTemplateExporter.enabled()) event.register(EXPORT_GUI_TEMPLATES);
 

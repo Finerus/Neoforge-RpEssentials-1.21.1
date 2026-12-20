@@ -32,7 +32,7 @@ public final class ModNotices {
      * Versions that have a note (lang key {@code rpessentials.notice.version.<version>}), oldest first.
      * Add the new version here with its note in en_us / fr_fr.
      */
-    private static final List<String> VERSIONS_WITH_NOTES = List.of("6.1.0", "6.2.0");
+    private static final List<String> VERSIONS_WITH_NOTES = List.of("6.1.0", "6.2.0", "6.3.0");
 
     public static String currentVersion() {
         return ModList.get().getModContainerById(RpEssentials.MODID)
@@ -51,6 +51,8 @@ public final class ModNotices {
             RpEssentials.LOGGER.info("[RpEssentials] No staff member yet. While the player is online, type in this console: "
                     + "rpessentials setrole <player> {}", adminRole());
         }
+        // First setup of the modules: a server that ran the mod before gets a warning, nothing changes by itself.
+        net.rp.rpessentials.module.ModuleSetup.onServerStarted(server, !last.isEmpty() || state.usedBefore());
         if (last.equals(current)) return;
         if (last.isEmpty()) {
             // Before 6.1.0 the version was not saved: a world where the mod already ran gets the update notes.

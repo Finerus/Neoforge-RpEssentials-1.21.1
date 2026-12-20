@@ -18,11 +18,13 @@ public class ConfigInspector {
     public record EntryData(
             String fullPath, String key, String comment, ValueType type,
             String currentValue, String defaultValue,
-            boolean hasRange, double rangeMin, double rangeMax, boolean isSection
+            boolean hasRange, double rangeMin, double rangeMax, boolean isSection,
+            /** Hidden by the Simple display mode while it has its default value. */
+            boolean advanced
     ) {
         public static EntryData section(String displayName, String pathKey) {
             return new EntryData(pathKey, displayName, "", ValueType.UNKNOWN,
-                    "", "", false, 0, 0, true);
+                    "", "", false, 0, 0, true, false);
         }
     }
 
@@ -39,6 +41,7 @@ public class ConfigInspector {
     }
 
     private static final List<ConfigClassInfo> CONFIGS = List.of(
+            new ConfigClassInfo("modules",     "Modules",     ModulesConfig.class,       ModulesConfig.SPEC),
             new ConfigClassInfo("core",        "Core",        RpEssentialsConfig.class, RpEssentialsConfig.SPEC),
             new ConfigClassInfo("chat",        "Chat",        ChatConfig.class,          ChatConfig.SPEC),
             new ConfigClassInfo("schedule",    "Schedule",    ScheduleConfig.class,      ScheduleConfig.SPEC),
@@ -96,6 +99,12 @@ public class ConfigInspector {
     public static List<EntryData> getEntries(String fileId) {
         ConfigClassInfo info = info(fileId);
         return info == null ? List.of() : inspect(info, null);
+    }
+
+    /** The option at {@code path} in the file {@code fileId}, null when unknown. */
+    public static ModConfigSpec.ConfigValue<?> option(String fileId, String path) {
+        ConfigClassInfo info = info(fileId);
+        return info == null || path == null ? null : buildValueMap(info.clazz()).get(path);
     }
 
     /** Spec of a file, null when unknown. */
@@ -207,7 +216,8 @@ public class ConfigInspector {
             ValueType type = detectType(o.value());
             double[] range = o.range();
             entries.add(new EntryData(o.fullPath(), o.key(), o.comment(), type, serialize(o.value().get(), type),
-                    o.defaultValue(), range != null, range != null ? range[0] : 0, range != null ? range[1] : 0, false));
+                    o.defaultValue(), range != null, range != null ? range[0] : 0, range != null ? range[1] : 0, false,
+                    ConfigAccess.isAdvanced(info.spec(), o.value())));
         }
         return entries;
     }
@@ -311,7 +321,7 @@ public class ConfigInspector {
             if (list.isEmpty()) return ValueType.LIST_STRING;
             return (list.get(0) instanceof Number) ? ValueType.LIST_INT : ValueType.LIST_STRING;
         }
-        if (val instanceof String) return ValueType.STRING;
+        if (val instanceof String || val instanceof Enum<?>) return ValueType.STRING;
         return ValueType.UNKNOWN;
     }
 
@@ -396,6 +406,8 @@ public class ConfigInspector {
     // =========================================================================
     public static String serialize(Object value, ValueType type) {
         if (value == null) return "";
+        // Texts on several lines are read back from the file with Windows line ends: same text as the default one.
+        if (value instanceof String str) return str.replace("\r\n", "\n");
         if (value instanceof List<?> list)
             return list.stream()
                     .map(Object::toString)
@@ -428,6 +440,11 @@ public class ConfigInspector {
         try {
             Object parsed = parseValue(type, raw);
             if (parsed == null) return false;
+            // Fixed choices (display mode): the word becomes the constant, a wrong word is refused.
+            if (cv.getDefault() instanceof Enum<?> def) {
+                parsed = enumConstant(def.getDeclaringClass(), raw.trim());
+                if (parsed == null) return false;
+            }
             // The option's own rules (allowed words, list element checks...), not only the range.
             //#if forge
             //? ForgeConfigSpec.ValueSpec spec = valueSpec(cv);
@@ -439,7 +456,7 @@ public class ConfigInspector {
                 return false;
             }
             // Words-only options (display modes, forceState...): a typo is refused here, never saved.
-            if (parsed instanceof String str && ConfigRules.problem(String.join(".", cv.getPath()), str) != null) {
+            if (parsed instanceof String str && ConfigRules.problem(cv, str) != null) {
                 RpEssentials.LOGGER.warn("[ConfigInspector] Value '{}' refused by the rules of '{}'", raw, String.join(".", cv.getPath()));
                 return false;
             }
@@ -449,6 +466,11 @@ public class ConfigInspector {
             RpEssentials.LOGGER.warn("[ConfigInspector] Cannot apply '{}' as {}: {}", raw, type, e.getMessage());
             return false;
         }
+    }
+
+    private static Object enumConstant(Class<?> type, String word) {
+        for (Object c : type.getEnumConstants()) if (((Enum<?>) c).name().equalsIgnoreCase(word)) return c;
+        return null;
     }
 
     public static Object parseValue(ValueType type, String raw) {
@@ -504,6 +526,8 @@ public class ConfigInspector {
     }
 
     private static boolean visible(ConfigClassInfo info, Option o, java.util.function.Predicate<RpPerm> has) {
+        // A module that is off: its options are hidden (kept, they come back with it).
+        if (!net.rp.rpessentials.module.ModuleOptions.shown(info.id(), o.fullPath())) return false;
         if (isDisabledProfessions(info.id()) && !o.key().equals(ProfessionConfig.ENABLE_KEY)) {
             // Only the switch is left (with its section), so the system can be turned on again.
             return false;

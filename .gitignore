@@ -89,3 +89,6 @@ repo
 /forge-1.20.1/run-mods/
 /tests/
 /SHARED_CODE.md
+
+# Local backups (see backups/*/LISEZMOI.md)
+/backups/
