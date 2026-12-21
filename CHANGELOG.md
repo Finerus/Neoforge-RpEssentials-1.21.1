@@ -1,6 +1,23 @@
 # Changelog - Rp Essentials
 All notable changes to this project will be documented in this file.
 
+## [6.3.1]
+
+### Fixed
+
+* **Proximity chat with mods that write the chat message themselves** (titles, ranks, disguises...): the message went to the whole server, only for the players who had such a title or name. The proximity distance is now respected. These messages keep the formatting of the other mod (its title, name and style), not the chat format of RpEssentials. This works with any mod (I hope so lol) that does so; it was reported and tested with Tensura Nightmares and Tensura No Index. The global prefix (`!`), the proximity spy and mutes work with these mods too.
+* **Muted players** could still write to their team with `/teammsg` and `/tm`.
+
+### Personal Notes
+
+Hiiii everyone, I forgot to add my personal note to 6.3.0, so here I am, back again!
+Hope y'all are doing well! So 6.3.0 fixes a problem that I believe was the most important one, which is:
+Helping new admins understand this mod. Because OMG I tried to show this mod to my friends and I felt like a genius talking to a 3-year-old...
+And that's when I understood that maybeeeeee this mod needed to be simplified for new people. \
+You can now easily choose how to set up your server, and the wiki is now in-game too! And I think that it's really amazing, because as a player I'm always soooo annoyed when I have to open my browser and search for a wiki for 30 minutes.
+And also, if you're a developer/admin, you can add your own wiki in-game or via code! \
+Anyway, if you have any feedback to give me about 6.3.0 (& 6.3.1), the CurseForge and GitHub comments are here! Bye everyone, have a great day!!
+
 ## [6.3.0]
 
 ### Breaking Changes

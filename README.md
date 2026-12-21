@@ -2,7 +2,7 @@
 
 **Rp Essentials** is a comprehensive both client & server side utility mod built for immersive Roleplay servers running Minecraft 1.21.1 on NeoForge or Minecraft 1.20.1 on Forge and NeoForge. It covers identity obfuscation, professions and licenses, moderation, chat formatting, server scheduling, Death RP, world border and zones, and more, all configurable in real time without restarts. Every part can be turned off on its own, and an in game wiki explains the mod to your players and staff.
 
-> Current version: **6.3.0**. Full changelog on [Modrinth](https://modrinth.com/mod/rp-essentials/changelog).
+> Current version: **6.3.1**. Full changelog on [Modrinth](https://modrinth.com/mod/rp-essentials/changelog).
 
 Full documentation, configuration reference and setup guides now live on the **[GitHub Wiki](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/wiki)**.
 
@@ -91,7 +91,7 @@ See the [Installation](https://github.com/Finerus/Neoforge-RpEssentials-1.21.1/w
 |:-----------|:----------------------|
 | Mod ID     | `rpessentials`        |
 | Group ID   | `net.rp.rpessentials` |
-| Version    | 6.3.0                 |
+| Version    | 6.3.1                 |
 | MC Version | 1.21.1 / 1.20.1       |
 | NeoForge   | 21.1.219+ (MC 1.21.1) |
 | Forge      | 47.1+ (MC 1.20.1)     |

@@ -3,11 +3,14 @@ package net.rp.rpessentials.identity;
 import net.rp.rpessentials.permission.RpPerm;
 import net.rp.rpessentials.permission.RpPerms;
 
+import com.mojang.brigadier.context.CommandContextBuilder;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.CommandEvent;
 import net.neoforged.neoforge.event.ServerChatEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.rp.rpessentials.RpEssentials;
@@ -18,6 +21,8 @@ import net.rp.rpessentials.lang.ServerLang;
 import net.rp.rpessentials.moderation.MuteManager;
 import net.rp.rpessentials.permission.RpEssentialsRoleManager;
 import net.rp.rpessentials.util.ColorHelper;
+
+import java.util.Set;
 
 /**
  * Nickname and chat through the official NeoForge events (they replace two mixins):
@@ -65,6 +70,30 @@ public final class RpChatEvents {
         }
     }
 
+    /** The team chat of Minecraft ("/teammsg", "/tm", also after "/execute ... run"): refused to muted players like the rest. */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onTeamChat(CommandEvent event) {
+        CommandContextBuilder<CommandSourceStack> context = event.getParseResults().getContext();
+        ServerPlayer player = RpPerms.actor(context.getSource());
+        if (player == null) return;
+        for (; context != null; context = context.getChild()) {
+            if (context.getNodes().isEmpty() || !TEAM_CHAT.contains(context.getNodes().get(0).getNode().getName())) continue;
+            if (MuteManager.denyIfMuted(player)) event.setCanceled(true);
+            return;
+        }
+    }
+
+    private static final Set<String> TEAM_CHAT = Set.of("teammsg", "tm");
+
+    /** For the mods that write the message themselves: the global prefix is not part of the text. */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onChatPrefix(ServerChatEvent event) {
+        ProximityScope.follow(event);
+        String bypass = ProximityScope.bypass(), text = event.getMessage().getString();
+        if (ProximityScope.enabled() && !bypass.isEmpty() && text.startsWith(bypass))
+            event.setMessage(Component.literal(text.substring(bypass.length())));
+    }
+
     /** RP format and proximity chat, last: the vanilla broadcast is replaced by ours. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onChatFormat(ServerChatEvent event) {
@@ -74,12 +103,13 @@ public final class RpChatEvents {
         if (message.startsWith("/")) return;
 
         event.setCanceled(true);
+        ProximityScope.ours();
 
-        boolean proximityEnabled = net.rp.rpessentials.module.RpModule.PROXIMITY_CHAT.on() && Cfg.get(ChatConfig.ENABLE_PROXIMITY_CHAT, false);
+        boolean proximityEnabled = ProximityScope.enabled();
         boolean isGlobal = !proximityEnabled;
         String actualMessage = message;
         if (proximityEnabled) {
-            String bypass = Cfg.get(ChatConfig.PROXIMITY_CHAT_BYPASS_PREFIX, "!");
+            String bypass = ProximityScope.bypass();
             if (!bypass.isEmpty() && message.startsWith(bypass)) {
                 actualMessage = message.substring(bypass.length());
                 isGlobal = true;
@@ -94,23 +124,9 @@ public final class RpChatEvents {
             return;
         }
 
-        int distance = Cfg.get(ChatConfig.PROXIMITY_CHAT_DISTANCE, 32);
-        double distSq = (double) distance * distance;
         for (ServerPlayer p : player.getServer().getPlayerList().getPlayers()) {
-            if (p.getUUID().equals(player.getUUID())
-                    || (p.level() == player.level() && p.distanceToSqr(player) <= distSq)) {
-                p.sendSystemMessage(formatted);
-            }
-        }
-
-        if (!Cfg.get(ChatConfig.ENABLE_PROXIMITY_SPY, false)) return;
-        for (ServerPlayer p : player.getServer().getPlayerList().getPlayers()) {
-            if (!RpPerms.has(p, RpPerm.CHAT_SPY)) continue;
-            if (p.getUUID().equals(player.getUUID())) continue;
-            if (p.level() == player.level() && p.distanceToSqr(player) <= distSq) continue;
-            p.sendSystemMessage(ColorHelper.parseColors(RpEssentialsChatFormatter.resolveRpPlaceholders(
-                    ServerLang.get(p, MessagesConfig.PROXIMITY_CHAT_SPY_FORMAT,
-                            "msg", actualMessage, "distance", String.valueOf(distance)), player)));
+            Component text = ProximityScope.hears(p, player) ? formatted : ProximityScope.spy(p, player, actualMessage);
+            if (text != null) p.sendSystemMessage(text);
         }
     }
 }

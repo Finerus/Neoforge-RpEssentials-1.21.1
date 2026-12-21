@@ -28,7 +28,9 @@
     "MixinMinecraftServerStatus",
     "MixinConfigSync",
     "MixinTagCommand",
-    "MixinPlayerListLogin"
+    "MixinPlayerListLogin",
+    "MixinChatHooks",
+    "MixinPlayerListBroadcast"
   ],
   "client": [
     "client.MixinPlayerTabOverlay",
